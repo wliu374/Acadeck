@@ -1,0 +1,79 @@
+{
+  "user_id": "user_v3",
+  "source_decks": {
+    "liked": [
+      "BSEN 892 Week5.pptx",
+      "ENGR 833 VRA_Wenxin_Liu.pptx",
+      "How Websites Work.pptx"
+    ],
+    "disliked": [],
+    "pairs": []
+  },
+  "density": "low",
+  "on_slide_vs_notes": "Slides carry only the scannable skeleton: median ~16 body words per slide, p75 ~27, and about 55 words at most on rare concept-explanation slides. Section-divider and figure-led slides can have zero body text. Background and Methods slides use short, precise bullets or one or two definitional sentences that state exactly how the system works. Results slides let the figure or table carry the content, with text only for non-obvious findings. Everything else (transitions, secondary details, minor caveats, worked-through reasoning, why it matters) goes into Speaker Notes. Notes must be a verbatim first-person transcript the presenter reads aloud, about 40-130 words per content slide (liked median ~109). Notes are never meta-instructions like 'explain X here' and never repeat the slide's bullets word for word.",
+  "title_style": {
+    "method_and_workflow_slides": "Short signpost topic noun phrases of 2-6 words naming the concept, with the acronym in parentheses on first use (e.g., 'Variable Rate Application (VRA)', 'Sensor-Based VRA', 'Kernel Tricks in Non-linear SVMs', 'Hard Margin vs. Soft Margin Classification'). Use an en-dash qualifier for context or recap ('Last Week – Linear Regression', 'Linear Regression for Exam Pass/Fail – Study Hour Problem'). A guiding question is allowed occasionally to set up a comparison ('Linear Classifiers: Which One Is Optimal?'). Section dividers use the bare topic name alone ('Logistic Regression', 'Support Vector Machine'). Single color, no two-tone words, no eyebrow tags.",
+    "result_and_conclusion_slides": "Keep the default as a clear signpost ('Results – <Specific Measure/Experiment>', 'Conclusion'). Use a calm, full-sentence takeaway title only for a key insight the figure can't state by itself (e.g., 'A smaller C value leads to a wider street but more margin violations'). Keep it to one restrained sentence with no hype words and no hero numbers. The Conclusion uses the standard Title and Content layout, and the closing 'Thank You / Questions?' is a separate final slide."
+  },
+  "narrative_preference": "Teaching-style, logically scaffolded flow: (1) title, then a brief recap or context link and an explicit plan or learning-goal slide; (2) each module opens with a title-only signpost section divider; (3) inside a module, start with motivation or the problem (why the naive approach fails, e.g., linear regression for pass/fail), then the working principle or mechanism, then variants or extensions, then practical use (tool, package, or field application); (4) results come after methods are fully explained and are figure- or table-led; (5) the conclusion ties back to the opening goals or objectives. A dense concept can continue over two consecutive slides with the same title. Closely related background points should be merged rather than spread across many sparse slides. Tangential details are cut from slides and mentioned briefly in the spoken notes. Interactive or task prompts (e.g., 'Task: mark the zones…') are welcome where they help the audience engage.",
+  "aesthetic_direction": "Calm, restrained, clarity-first academic look on a bright white or light canvas with no dark slabs. Aptos is used throughout. Titles are about 32pt (~43px), body text 20-24pt, never under ~16pt (~21px), with captions or footnotes only allowed smaller. Hierarchy is simple: a title plus open bullets or a large figure, with almost no boxed cards (median 0 box shapes). Accent color is sparing, one emphasis color for key terms (deep red #C00000 first, blue #0070C0/#00B0F0 second), and never colored words in titles. Images appear on ~65% of slides and are large, cropped tightly, and placed according to their aspect ratio (wide figures go top text / bottom figure; tall or square ones go in a left-right split). Tables are clean three-line academic tables. No decorative badges, icons-for-decoration, gradients, KPI hero numbers, or AI-style ornamentation.",
+  "preferred_palette_hints": [
+    "#C00000",
+    "#0070C0",
+    "#00B0F0",
+    "#1E8FA8",
+    "#D97A2B"
+  ],
+  "section_media_hierarchy": {
+    "background_and_motivation": "Text > Image. Concise, precise text conveys context and problem better than standalone visuals; supporting photos or diagrams help clarify the text or provide visual grounding and balance empty space (text inside figures is fine).",
+    "materials_and_methods": "Text > Image. Explaining clearly how the study/system was built and how it works is the top priority; figures, schematics, and workflows clarify the mechanism.",
+    "results_and_evaluation": "Image / Table > Text. Because methods were already explained, let clear figures and three-line tables carry the slide; use text to explain non-obvious findings or complex visuals, and omit extra text whenever a figure or table is already self-explanatory."
+  },
+  "preferred_fonts": {
+    "title": "Aptos",
+    "body": "Aptos",
+    "override_template_font": true
+  },
+  "hard_rules": {
+    "preferred_font_family": "Aptos",
+    "no_eyebrow_kicker": true,
+    "no_heavy_dark_blocks": true,
+    "avoid_boxy_card_clutter": true,
+    "min_body_font_px": 21,
+    "no_consecutive_layout_repeats": true,
+    "never_shrink_key_result_figures": true,
+    "three_line_table_required": true,
+    "crop_figure_margins_and_sublabels": true,
+    "module_by_module_visual_audit": true
+  },
+  "confirmed_dislikes": [
+    "[Explicit user note] Fragmenting closely related background points across multiple sparse slides instead of merging them naturally after understanding the manuscript.",
+    "[Explicit user note] Leaving tangential/secondary details on slides instead of pruning them to the spoken transcript.",
+    "[Explicit user note] Writing meta-instruction Speaker Notes instead of a verbatim first-person spoken transcript the presenter can read aloud on stage.",
+    "[Explicit user note] Leaving raw paper sub-figure markers like (a), (b) or thick white margins uncropped on paper figures.",
+    "[Explicit user note] Academic tables missing any of the three rules (top rule, header bottom rule, bottom rule) or table footnotes floating awkwardly far away in tiny text.",
+    "[Explicit user note] Oversized advertising-style KPI hero numbers instead of calm academic text and clean tables.",
+    "[Explicit user note] Shrinking detail-rich experimental figures so fine markers/labels become hard to read, or separating a result figure from its directly companion summary table.",
+    "[Explicit user note] Putting the Conclusion slide on the Closing and Contact Info layout (Conclusion must use Title and Content; reserve Closing and Contact Info strictly for the final Thank You / Questions? slide).",
+    "[Explicit user note] Flashy AI ornamentation, gimmicky two-tone colored words in titles, or decorative badges.",
+    "[Explicit user note] Generating all slides blindly in one pass without authoring and visually auditing module-by-module for excessive whitespace, balance, and clarity."
+  ],
+  "inferred_soft_avoids": [
+    "Small uppercase eyebrow/kicker tags above titles (0% occurrence across liked decks; common in generic AI slides).",
+    "Heavy dark/black slab backgrounds or dark header bands (0% dark-background and 0% dark-block slides in liked decks).",
+    "Boxed card grids / multi-panel tile layouts (median 0 box shapes; boxes appear only as a single highlight around a key equation or definition).",
+    "Dense paragraph bullets (> ~27 body words/slide) on Results slides; save longer text for occasional concept-definition slides only.",
+    "Punchy marketing-style assertion titles on every slide (only ~5% of liked titles are claims; signpost topics dominate at ~80%).",
+    "Multiple competing accent colors on one slide; prefer one emphasis color (deep red) for key terms.",
+    "Small, uncropped figures floating in whitespace."
+  ],
+  "feedback_lessons": [
+    "Target low on-slide text density: ~16 median body words per content slide, ~27 at p75; title-only section dividers and figure-only slides are fine.",
+    "Default to signpost topic titles (2-6 words, acronym in parentheses); use a full-sentence takeaway title only for a genuinely key insight.",
+    "Open each major module with a bare-topic section divider, and start the deck with a recap/context slide plus a plan or learning-goal slide.",
+    "Build each concept as motivation/problem -> principle/mechanism -> variants -> practical application before showing results.",
+    "Put an image or figure on most slides (~65% of liked slides) and size it large; let figures and tables lead Results slides.",
+    "Move elaboration into first-person, read-aloud Speaker Notes (~40-130 words per content slide) rather than adding bullets.",
+    "Keep body text >= 21px (~16-24pt) and titles around 43px (~32pt) in Aptos, on a bright canvas with sparing deep-red emphasis."
+  ]
+}

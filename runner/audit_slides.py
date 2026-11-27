@@ -1,0 +1,525 @@
+"""Per-Module / Per-Slide Layout & Visual Audit Gate for MemSlides Upgrade.
+
+Renders selected HTML slides via headless Chrome, extracts exact DOM geometry,
+evaluates quantitative layout & typography rules, and stitches a labeled visual
+audit sheet (`module_audit_sheet.png`) for visual critic inspection BEFORE
+advancing to the next module or exporting `.pptx`.
+
+Checks enforced:
+  - footer_safe_zone          : foreground crosses template footer safe zone
+  - text_overlap_collision    : two text boxes overlap materially
+  - excessive_whitespace      : body-zone foreground fill too sparse OR large dead half-canvas void
+  - table_missing_top_rule    : academic table lacks visible top horizontal rule
+  - table_missing_header_rule : academic table lacks header bottom rule
+  - table_missing_bottom_rule : academic table lacks bottom horizontal rule
+  - table_footnote_detached   : small table footnote floats >24px below table
+  - min_font_size             : body text below projection readability floor
+  - font_preference_mismatch  : text does not use user preferred font (e.g., Aptos)
+  - speaker_notes_missing     : missing verbatim speaker notes
+  - speaker_notes_meta_style  : speaker notes look like meta-instructions instead of spoken script
+
+Usage:
+  python memslides_upgrade/runner/audit_slides.py <html_dir> --slides 2-5 --preferred-font Aptos --out-dir <audit_dir>
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageDraw, ImageFont
+
+RUNNER_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(RUNNER_DIR))
+
+from export_on_template import CHROME, color, dump_dom, num  # noqa: E402
+
+META_NOTE_RE = re.compile(
+    r"^\s*(explain|walk through|highlight|present|emphasize|show the audience|discuss|mention|point out|summarize)\b",
+    re.IGNORECASE,
+)
+
+
+def parse_slide_selection(spec: str | None) -> set[int] | None:
+    if not spec:
+        return None
+    selected: set[int] = set()
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            a, b = part.split("-", 1)
+            selected.update(range(int(a.strip()), int(b.strip()) + 1))
+        else:
+            selected.add(int(part))
+    return selected
+
+
+def slide_index_from_name(path: Path) -> int:
+    m = re.search(r"(\d+)", path.stem)
+    return int(m.group(1)) if m else 0
+
+
+def render_slide_png(html_path: Path, png_path: Path) -> bool:
+    res = subprocess.run(
+        [
+            CHROME,
+            "--headless=new",
+            "--disable-gpu",
+            "--hide-scrollbars",
+            "--no-sandbox",
+            "--allow-file-access-from-files",
+            "--window-size=1280,720",
+            "--virtual-time-budget=3000",
+            f"--screenshot={png_path}",
+            html_path.resolve().as_uri(),
+        ],
+        capture_output=True,
+        timeout=60,
+    )
+    return res.returncode == 0 and png_path.exists()
+
+
+def _has_visible_border(style: dict[str, Any] | None, side: str) -> bool:
+    if not style:
+        return False
+    w = num(style.get(f"border{side}Width"))
+    st = str(style.get(f"border{side}Style") or "").lower()
+    c = color(style.get(f"border{side}Color"))
+    return w > 0.25 and st not in ("none", "hidden", "") and c is not None
+
+
+def _compute_body_coverage(nodes: list[dict[str, Any]], body_rect: tuple[int, int, int, int]) -> dict[str, Any]:
+    """Rasterize foreground bounding boxes on a coarse 1/4-scale grid for exact union coverage & dead-void checks."""
+    bx0, by0, bx1, by1 = body_rect
+    scale = 4
+    gw = max(1, (bx1 - bx0) // scale)
+    gh = max(1, (by1 - by0) // scale)
+    grid = [[False] * gw for _ in range(gh)]
+
+    fg_boxes: list[tuple[float, float, float, float]] = []
+    for n in nodes:
+        kind = n.get("kind")
+        b = n.get("box") or {}
+        x, y, w, h = b.get("x", 0.0), b.get("y", 0.0), b.get("w", 0.0), b.get("h", 0.0)
+        if w < 6 or h < 6 or (w >= 1220 and h >= 660):
+            continue
+        is_fg = False
+        if kind in ("table", "svg", "video"):
+            is_fg = True
+        elif n.get("tag") == "img":
+            is_fg = True
+        elif n.get("runs"):
+            txt = "".join(r.get("t", "") for r in n["runs"]).strip()
+            if txt:
+                is_fg = True
+        if not is_fg:
+            continue
+        # Clip to body zone
+        cx0 = max(bx0, x)
+        cy0 = max(by0, y)
+        cx1 = min(bx1, x + w)
+        cy1 = min(by1, y + h)
+        if cx1 <= cx0 or cy1 <= cy0:
+            continue
+        fg_boxes.append((cx0, cy0, cx1, cy1))
+        ix0 = max(0, int((cx0 - bx0) // scale))
+        iy0 = max(0, int((cy0 - by0) // scale))
+        ix1 = min(gw, int((cx1 - bx0 + scale - 1) // scale))
+        iy1 = min(gh, int((cy1 - by0 + scale - 1) // scale))
+        for yy in range(iy0, iy1):
+            row = grid[yy]
+            for xx in range(ix0, ix1):
+                row[xx] = True
+
+    total_cells = gw * gh
+    filled_cells = sum(sum(1 for v in row if v) for row in grid)
+    coverage = round(filled_cells / float(total_cells), 3) if total_cells else 0.0
+
+    mx, my = gw // 2, gh // 2
+    def frac(x0: int, y0: int, x1: int, y1: int) -> float:
+        denom = max(1, (x1 - x0) * (y1 - y0))
+        cnt = sum(1 for yy in range(y0, y1) for xx in range(x0, x1) if grid[yy][xx])
+        return round(cnt / float(denom), 3)
+
+    q = {
+        "top_left": frac(0, 0, mx, my),
+        "top_right": frac(mx, 0, gw, my),
+        "bottom_left": frac(0, my, mx, gh),
+        "bottom_right": frac(mx, my, gw, gh),
+    }
+    left_half = round((q["top_left"] + q["bottom_left"]) / 2.0, 3)
+    right_half = round((q["top_right"] + q["bottom_right"]) / 2.0, 3)
+    top_half = round((q["top_left"] + q["top_right"]) / 2.0, 3)
+    bottom_half = round((q["bottom_left"] + q["bottom_right"]) / 2.0, 3)
+
+    # Bounding-box span inside body zone
+    if fg_boxes:
+        span_x0 = min(b[0] for b in fg_boxes)
+        span_y0 = min(b[1] for b in fg_boxes)
+        span_x1 = max(b[2] for b in fg_boxes)
+        span_y1 = max(b[3] for b in fg_boxes)
+        span_ratio = round(((span_x1 - span_x0) * (span_y1 - span_y0)) / float((bx1 - bx0) * (by1 - by0)), 3)
+    else:
+        span_ratio = 0.0
+
+    return {
+        "union_coverage": coverage,
+        "bbox_span_ratio": span_ratio,
+        "quadrants": q,
+        "halves": {"left": left_half, "right": right_half, "top": top_half, "bottom": bottom_half},
+    }
+
+
+def audit_single_slide(
+    slide_path: Path,
+    data: dict[str, Any],
+    *,
+    preferred_font: str | None = None,
+    min_coverage: float = 0.24,
+    min_body_px: float = 18.0,
+) -> dict[str, Any]:
+    issues: list[dict[str, Any]] = []
+    layout = data.get("pptxLayout") or "Title and Content"
+    is_special = layout in ("Title Slide", "Closing and Contact Info", "Section Slide")
+    safe_bottom = 635.0 if is_special else 654.0
+    nodes = data.get("nodes") or []
+
+    text_boxes: list[tuple[str, dict[str, Any], float]] = []
+    tables: list[dict[str, Any]] = []
+    media_boxes: list[dict[str, Any]] = []
+    fonts_seen: set[str] = set()
+    html_dir = slide_path.parent
+
+    for n in nodes:
+        if n.get("kind") == "video":
+            b = n.get("box") or {}
+            media_boxes.append(b)
+            if b.get("y", 0) + b.get("h", 0) > safe_bottom:
+                issues.append({
+                    "severity": "error",
+                    "code": "footer_safe_zone",
+                    "message": f"Video bottom ({b['y']+b['h']:.0f}px) crosses safe zone ({safe_bottom:.0f}px).",
+                })
+            vsrc = n.get("src") or ""
+            if not vsrc or not (html_dir / vsrc).resolve().is_file():
+                issues.append({
+                    "severity": "error",
+                    "code": "video_asset_missing",
+                    "message": f"Video src missing or unreadable: '{vsrc}'",
+                })
+            psrc = n.get("poster") or ""
+            if psrc and not (html_dir / psrc).resolve().is_file():
+                issues.append({
+                    "severity": "warning",
+                    "code": "video_poster_missing",
+                    "message": f"Video poster image missing: '{psrc}'",
+                })
+            continue
+        if n.get("tag") == "img":
+            b = n.get("box") or {}
+            if b.get("w", 0) >= 24 and b.get("h", 0) >= 24:
+                media_boxes.append(b)
+            continue
+        if n.get("kind") == "table":
+            tables.append(n)
+            b = n.get("box") or {}
+            if b.get("y", 0) + b.get("h", 0) > safe_bottom:
+                issues.append({
+                    "severity": "error",
+                    "code": "footer_safe_zone",
+                    "message": f"Table bottom ({b['y']+b['h']:.0f}px) crosses safe zone ({safe_bottom:.0f}px).",
+                })
+            # Check three-line academic table borders
+            tstyle = n.get("tableStyle") or {}
+            cols = n.get("cols") or []
+            rows = n.get("rows") or []
+            has_top = _has_visible_border(tstyle, "Top") or (
+                bool(cols) and all(_has_visible_border(c.get("s"), "Top") for c in cols)
+            )
+            has_head_bot = bool(cols) and all(_has_visible_border(c.get("s"), "Bottom") for c in cols)
+            last_cells = rows[-1].get("cells", []) if rows else []
+            has_bot = _has_visible_border(tstyle, "Bottom") or (
+                bool(last_cells) and all(_has_visible_border(c.get("s"), "Bottom") for c in last_cells)
+            )
+            if not has_top:
+                issues.append({
+                    "severity": "error",
+                    "code": "table_missing_top_rule",
+                    "message": "Academic three-line table is missing a visible top horizontal border rule.",
+                })
+            if not has_head_bot:
+                issues.append({
+                    "severity": "error",
+                    "code": "table_missing_header_rule",
+                    "message": "Academic three-line table is missing a visible header bottom border rule.",
+                })
+            if not has_bot:
+                issues.append({
+                    "severity": "error",
+                    "code": "table_missing_bottom_rule",
+                    "message": "Academic three-line table is missing a visible bottom horizontal border rule.",
+                })
+            for c in cols:
+                ff = (c.get("s") or {}).get("fontFamily", "")
+                if ff:
+                    fonts_seen.add(ff)
+            continue
+
+        if n.get("kind") != "node" or not n.get("runs"):
+            continue
+        b = n.get("box") or {}
+        if b.get("w", 0) < 8 or b.get("h", 0) < 8:
+            continue
+        txt = "".join(r.get("t", "") for r in n["runs"]).strip()
+        if not txt:
+            continue
+        fs = num((n.get("s") or {}).get("fontSize")) or 18.0
+        ff = (n.get("s") or {}).get("fontFamily", "")
+        if ff:
+            fonts_seen.add(ff)
+        text_boxes.append((txt, b, fs))
+
+        if b["y"] + b["h"] > safe_bottom:
+            issues.append({
+                "severity": "error",
+                "code": "footer_safe_zone",
+                "message": f"Text bottom ({b['y']+b['h']:.0f}px) crosses safe zone ({safe_bottom:.0f}px): '{txt[:40]}'",
+            })
+
+        # Flag undersized body text (allow 13-16px captions/footnotes below tables or figures)
+        is_caption_or_note = fs <= 16.5 and (b["y"] >= 500 or txt.startswith(("*", "†", "Note:", "Source:")))
+        if not is_caption_or_note and fs < min_body_px:
+            issues.append({
+                "severity": "warning",
+                "code": "min_font_size",
+                "message": f"Body text font size {fs:.1f}px < {min_body_px:.0f}px floor: '{txt[:40]}'",
+            })
+
+    # Text overlap collision check
+    for i in range(len(text_boxes)):
+        t1, a, _ = text_boxes[i]
+        for j in range(i + 1, len(text_boxes)):
+            t2, b, _ = text_boxes[j]
+            ix1, iy1 = max(a["x"], b["x"]), max(a["y"], b["y"])
+            ix2, iy2 = min(a["x"] + a["w"], b["x"] + b["w"]), min(a["y"] + a["h"], b["y"] + b["h"])
+            iw, ih = ix2 - ix1, iy2 - iy1
+            if iw >= 12 and ih >= 4:
+                min_area = min(a["w"] * a["h"], b["w"] * b["h"])
+                if min_area > 0 and (iw * ih) / min_area >= 0.15:
+                    issues.append({
+                        "severity": "error",
+                        "code": "text_overlap_collision",
+                        "message": f"Text overlap ({iw:.0f}x{ih:.0f}px): '{t1[:28]}' vs '{t2[:28]}'",
+                    })
+
+    # Detached table footnote check & figure-table vertical breathing room check
+    for tbl in tables:
+        tb = tbl["box"]
+        tbl_bottom = tb["y"] + tb["h"]
+        for mb in media_boxes:
+            overlap_x = min(tb["x"] + tb["w"], mb["x"] + mb["w"]) - max(tb["x"], mb["x"])
+            min_w = min(tb["w"], mb["w"])
+            if min_w > 0 and overlap_x >= min_w * 0.35:
+                # Stacked vertically (figure above table or table above figure)
+                if mb["y"] < tb["y"]:
+                    gap = tb["y"] - (mb["y"] + mb["h"])
+                else:
+                    gap = mb["y"] - tbl_bottom
+                if gap < -4.0:
+                    issues.append({
+                        "severity": "error",
+                        "code": "figure_table_overlap",
+                        "message": f"Figure and table overlap vertically by {-gap:.0f}px.",
+                    })
+                elif gap < 18.0:
+                    issues.append({
+                        "severity": "warning",
+                        "code": "figure_table_gap_tight",
+                        "message": f"Figure and table are stacked tightly ({gap:.0f}px gap < 18px). Increase vertical separation to 22-28px for breathing room.",
+                    })
+        for txt, b, fs in text_boxes:
+            if b["y"] >= tbl_bottom and fs <= 16.5:
+                gap = b["y"] - tbl_bottom
+                if gap > 26.0:
+                    issues.append({
+                        "severity": "warning",
+                        "code": "table_footnote_detached",
+                        "message": f"Table note floats {gap:.0f}px below table bottom (>26px): '{txt[:42]}'. Attach tightly (<=12px) or style as larger standalone block.",
+                    })
+
+    # Preferred font check
+    if preferred_font:
+        pref_l = preferred_font.lower()
+        mismatched = [f for f in fonts_seen if pref_l not in f.lower()]
+        if mismatched:
+            issues.append({
+                "severity": "warning",
+                "code": "font_preference_mismatch",
+                "message": f"Preferred font '{preferred_font}' missing in computed fontFamily: {mismatched[:2]}",
+            })
+
+    # Speaker notes check
+    notes = (data.get("speakerNotes") or "").strip()
+    if not notes:
+        issues.append({
+            "severity": "error",
+            "code": "speaker_notes_missing",
+            "message": "Missing verbatim first-person transcript in <script id='memslides-speaker-notes'>.",
+        })
+    elif META_NOTE_RE.search(notes):
+        issues.append({
+            "severity": "warning",
+            "code": "speaker_notes_meta_style",
+            "message": f"Speaker Notes start like meta-instruction instead of spoken transcript: '{notes[:60]}'",
+        })
+
+    # Whitespace & dead-void check (content slides only)
+    coverage_metrics = _compute_body_coverage(nodes, (88, 120, 1192, 646))
+    if not is_special:
+        cov = coverage_metrics["union_coverage"]
+        span = coverage_metrics["bbox_span_ratio"]
+        halves = coverage_metrics["halves"]
+        if cov < min_coverage and span < 0.42:
+            issues.append({
+                "severity": "warning",
+                "code": "excessive_whitespace",
+                "message": (
+                    f"Slide body looks too sparse (fill={cov*100:.1f}%, span={span*100:.1f}%, "
+                    f"L={halves['left']*100:.0f}%/R={halves['right']*100:.0f}%, "
+                    f"T={halves['top']*100:.0f}%/B={halves['bottom']*100:.0f}%). "
+                    "Consider enlarging visuals, adding grounding figure/companion table, flipping orientation, or merging with adjacent thin slide."
+                ),
+            })
+        elif (halves["right"] < 0.03 and halves["left"] > 0.12) or (halves["left"] < 0.03 and halves["right"] > 0.12):
+            issues.append({
+                "severity": "warning",
+                "code": "dead_half_void",
+                "message": (
+                    f"One full horizontal half of the body canvas is nearly empty "
+                    f"(L={halves['left']*100:.0f}%, R={halves['right']*100:.0f}%). Rebalance layout or widen content."
+                ),
+            })
+
+    return {
+        "slide_index": slide_index_from_name(slide_path),
+        "html_file": slide_path.name,
+        "pptx_layout": layout,
+        "speaker_notes_words": len(notes.split()) if notes else 0,
+        "coverage": coverage_metrics,
+        "issue_count": len(issues),
+        "error_count": sum(1 for i in issues if i["severity"] == "error"),
+        "warning_count": sum(1 for i in issues if i["severity"] == "warning"),
+        "issues": issues,
+    }
+
+
+def build_audit_sheet(items: list[tuple[dict[str, Any], Path]], sheet_path: Path) -> None:
+    valid = [(rep, p) for rep, p in items if p.exists()]
+    if not valid:
+        return
+    cols = 2 if len(valid) > 1 else 1
+    rows = (len(valid) + cols - 1) // cols
+    tw, th = 640, 360
+    bar_h = 34
+    pad = 14
+    sheet = Image.new("RGB", (pad + cols * (tw + pad), pad + rows * (th + bar_h + pad)), (240, 242, 245))
+    draw = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 16)
+    except Exception:
+        font = ImageFont.load_default()
+
+    for idx, (rep, png_p) in enumerate(valid):
+        r, c = divmod(idx, cols)
+        x = pad + c * (tw + pad)
+        y = pad + r * (th + bar_h + pad)
+        n_err = rep["error_count"]
+        n_warn = rep["warning_count"]
+        bar_col = (180, 35, 35) if n_err else ((185, 120, 15) if n_warn else (35, 115, 65))
+        draw.rectangle([x, y, x + tw, y + bar_h], fill=bar_col)
+        codes = ", ".join(dict.fromkeys(i["code"] for i in rep["issues"]))[:52]
+        status = "PASS" if (n_err == 0 and n_warn == 0) else f"E:{n_err} W:{n_warn} ({codes})"
+        cov_pct = int(round(rep["coverage"]["union_coverage"] * 100))
+        label = f"S{rep['slide_index']:02d} | fill {cov_pct}% | {status}"
+        draw.text((x + 10, y + 7), label, fill=(255, 255, 255), font=font)
+        im = Image.open(png_p).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
+        sheet.paste(im, (x, y + bar_h))
+        draw.rectangle([x, y, x + tw, y + bar_h + th], outline=(195, 200, 208), width=2)
+
+    sheet.save(sheet_path, optimize=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Audit HTML slides (per-module or full deck) and render visual inspection sheet.")
+    parser.add_argument("html_dir", help="Directory containing slide_XX.html files.")
+    parser.add_argument("--slides", help="Slide filter, e.g. '2-5' or '1,3,5'. Defaults to all slides.")
+    parser.add_argument("--preferred-font", help="Optional preferred font family to enforce (e.g., Aptos).")
+    parser.add_argument("--min-coverage", type=float, default=0.24, help="Minimum foreground union fill ratio on content slides.")
+    parser.add_argument("--out-dir", help="Output directory for rendered PNGs, module_audit_sheet.png, and audit_report.json.")
+    parser.add_argument("--strict", action="store_true", help="Exit with code 1 if any error is detected.")
+    args = parser.parse_args()
+
+    html_dir = Path(args.html_dir).resolve()
+    wanted = parse_slide_selection(args.slides)
+    files = sorted(Path(p) for p in glob.glob(str(html_dir / "slide_*.html")))
+    if wanted is not None:
+        files = [f for f in files if slide_index_from_name(f) in wanted]
+    if not files:
+        raise SystemExit(f"No matching slide_*.html files found in {html_dir}")
+
+    out_dir = Path(args.out_dir).resolve() if args.out_dir else (html_dir / "_audit")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    reports: list[dict[str, Any]] = []
+    sheet_items: list[tuple[dict[str, Any], Path]] = []
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp_dir = Path(td)
+        for f in files:
+            data = dump_dom(f, tmp_dir)
+            rep = audit_single_slide(
+                f,
+                data,
+                preferred_font=args.preferred_font,
+                min_coverage=args.min_coverage,
+            )
+            png_p = out_dir / f"{f.stem}.png"
+            render_slide_png(f, png_p)
+            rep["rendered_png"] = str(png_p)
+            reports.append(rep)
+            sheet_items.append((rep, png_p))
+            cov = rep["coverage"]["union_coverage"] * 100
+            codes = ", ".join(i["code"] for i in rep["issues"]) or "PASS"
+            print(f"  S{rep['slide_index']:02d} {f.name:<14} fill:{cov:4.1f}%  err:{rep['error_count']} warn:{rep['warning_count']}  [{codes}]")
+
+    sheet_path = out_dir / "module_audit_sheet.png"
+    build_audit_sheet(sheet_items, sheet_path)
+
+    total_errors = sum(r["error_count"] for r in reports)
+    total_warnings = sum(r["warning_count"] for r in reports)
+    summary = {
+        "html_dir": str(html_dir),
+        "slides_audited": len(reports),
+        "total_errors": total_errors,
+        "total_warnings": total_warnings,
+        "audit_sheet": str(sheet_path),
+        "slides": reports,
+    }
+    report_path = out_dir / "audit_report.json"
+    report_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Audit complete: {len(reports)} slides | errors={total_errors}, warnings={total_warnings} | sheet={sheet_path}")
+
+    if args.strict and total_errors > 0:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

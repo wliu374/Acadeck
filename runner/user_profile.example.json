@@ -1,0 +1,21 @@
+{
+  "user_id": "example_user",
+  "density": "low",
+  "on_slide_vs_notes": "Keep slides minimal and scannable (short anchors, key metrics, clear visuals); place detailed explanations, caveats, and transitions in Speaker Notes.",
+  "title_style": {
+    "method_and_workflow_slides": "functional signpost title naming what the stage or mechanism does",
+    "result_and_conclusion_slides": "concise key-finding or takeaway title"
+  },
+  "narrative_preference": "Explain working principle before listing components; tie results directly back to opening objectives.",
+  "aesthetic_direction": "clean, bright, open layout with high projection legibility",
+  "hard_rules": {
+    "no_eyebrow_kicker": false,
+    "min_body_font_px": 18,
+    "no_consecutive_layout_repeats": true,
+    "never_shrink_key_result_figures": true
+  },
+  "feedback_lessons": [
+    "Avoid crowding multiple dense plots onto a single slide; split across slides when needed.",
+    "Distribute bottom metric callouts evenly across the slide width instead of piling them into one corner."
+  ]
+}

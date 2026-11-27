@@ -1,0 +1,72 @@
+{
+  "user_id": "user_liked_3",
+  "source_decks": {
+    "liked": [
+      "BSEN 892 Week5.pptx",
+      "ENGR 833 VRA_Wenxin_Liu.pptx",
+      "How Websites Work.pptx"
+    ],
+    "disliked": [],
+    "pairs": []
+  },
+  "density": "low",
+  "on_slide_vs_notes": "Keep slides lean: median ~16 body words, rarely more than ~27 (p75). Put short definitions, key equations, and labelled figures on the slide; about 65% of liked slides carry an image or diagram. Section-divider slides should have only a title and no body text. Speaker notes are optional, not required on every slide (37% of liked slides have them). Where you add notes, make them substantive (~100 words) and use them for the spoken explanation, intuition, and parameter or edge-case details that would crowd the slide. Never copy the notes onto the slide.",
+  "title_style": {
+    "method_and_workflow_slides": "Short noun-phrase signpost naming the concept, usually 2-6 words (e.g., 'Sigmoid Function', 'Maximum Likelihood Estimation', 'Map-Based VRA'). Add a parenthetical acronym or a dash qualifier when useful ('Support Vector Machine (SVM)', 'SVM Regression (SVR) - Nonlinear'). Reuse the same title on continuation slides of one topic. Use a question title occasionally to motivate a concept ('Linear Classifiers: Which one is optimal?').",
+    "result_and_conclusion_slides": "Use a signpost title by default ('Conclusion', 'Hard Margin vs. Soft Margin Classifications'). Use a full-sentence takeaway title only when the slide states a rule or practical guideline (e.g., 'A smaller C value leads to a wider street...'). Give interactive or activity slides an explicit 'Task:' title that states the instruction."
+  },
+  "narrative_preference": "Teaching-oriented, scaffolded flow: recap of the last session or background, then 'Today's Plan' or learning goal, then title-only section divider slides for each major topic. Within each section, go from intuition or motivating example (e.g., why linear regression fails for pass/fail) to definition, then math or mechanism, then a visual comparison of variants, then practical tooling (e.g., the sklearn package) or a hands-on task. Explain motivation and working principle before details. Close with a brief conclusion that ties back to the opening learning goal.",
+  "aesthetic_direction": "Default-Office-like white canvas with a 16:9 layout and Aptos throughout. Use plain titles of about 32-36pt and body text of 16-24pt. Rely on embedded figures, plots, and diagrams rather than decorative shapes. Use accent color sparingly, mainly dark red (#C00000/#FF0000) to highlight key terms or equations, with occasional blue. No dark backgrounds, no card grids, no eyebrow labels. The look should be clean, academic, and easy to read when projected.",
+  "preferred_palette_hints": [
+    "#C00000",
+    "#FF0000",
+    "#00B0F0",
+    "#0070C0",
+    "#0000FF"
+  ],
+  "preferred_fonts": {
+    "title": "Aptos",
+    "body": "Aptos"
+  },
+  "hard_rules": {
+    "no_eyebrow_kicker": true,
+    "no_heavy_dark_blocks": true,
+    "avoid_boxy_card_clutter": true,
+    "no_oversized_kpi_callouts": true,
+    "anti_ai_ornamentation": true,
+    "one_core_idea_per_slide": true,
+    "prefer_left_right_over_top_bottom_for_pairs": true,
+    "conclusion_uses_content_layout_not_closing": true,
+    "speaker_notes_as_spoken_transcript": true,
+    "min_body_font_px": 20,
+    "no_consecutive_layout_repeats": true,
+    "never_shrink_key_result_figures": true
+  },
+  "confirmed_dislikes": [
+    "Oversized ad-style KPI hero numbers (e.g., giant '136.3 FPS' / '86.5%' billboards); state results calmly in plain concise academic text or clean tables instead.",
+    "Flashy AI-looking ornamentation (gimmicky two-tone colored words inside titles, decorative badges/pills, excessive styling); clarity and academic restraint come first.",
+    "Jumping straight into technical comparison on Slide 2 before establishing background strengths & limitations.",
+    "Deriving Objectives from generic engineering difficulties ('why it is hard') instead of the real causal chain: current technology limitations/gap -> system Goal -> Objectives.",
+    "Keeping tangential filler lists on slides instead of pruning them for narrative flow (minor points belong in the spoken transcript).",
+    "Stacking two co-equal topics or two major figures vertically (top-bottom) on one slide; prefer one clear idea per slide, or left-right split if two closely related items must share a slide.",
+    "Shrinking detail-dense field/detection images (e.g., small weed markers in field plots) by crowding them with another large figure on the same slide.",
+    "Putting the Conclusion slide on the 'Closing and Contact Info' master layout; Conclusion must use the standard 'Title and Content' layout."
+  ],
+  "inferred_soft_avoids": [
+    "Small uppercase eyebrow/kicker tags above titles (0% occurrence across liked decks).",
+    "Heavy dark/black slab backgrounds or dark blocks (0% occurrence; keep the canvas white and bright).",
+    "Boxy card grids and decorative containers (median 0 box shapes per slide; box shapes appear only to highlight a single equation or callout).",
+    "Dense paragraph bullets (> 27 body words per slide); move long explanations to speaker notes instead.",
+    "Long assertion-sentence titles on every slide; keep these for the occasional rule or takeaway slide.",
+    "Text-only concept slides when a figure or diagram could show the idea (65% of liked slides use images)."
+  ],
+  "feedback_lessons": [
+    "Target low on-slide text density (~16 median body words per content slide, rarely above ~27).",
+    "Keep body text >= 21px (16pt) and titles around 43px (32-36pt).",
+    "Default to short signpost topic titles (about 80% of liked titles). Use sentence-style takeaway titles sparingly, for practical rules.",
+    "Structure teaching decks as recap/goal, then plan, then section dividers, then intuition to math to visual to practice or task, then conclusion.",
+    "Pair most concept slides with a figure, plot, or diagram, and use red accent color only to highlight key terms and equations.",
+    "Speaker notes are optional. When included, they should carry ~100 words of spoken explanation, not repeat the slide text.",
+    "No explicit dislikes or revision pairs have been provided yet, so all avoid rules are inferred from liked decks only and should be checked against future negative feedback."
+  ]
+}

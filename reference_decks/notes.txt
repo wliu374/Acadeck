@@ -1,0 +1,16 @@
+- Preferred font: Aptos for both headings and body text (override template font with Aptos when generating slides).
+- Section-aware text vs. visual priority:
+  - Background / Motivation: Text > Image (text conveys precise context; images/diagrams help clarify the text or provide visual grounding and balance empty space; text inside figures is fine).
+  - Materials & Methods ("how it works"): Text > Image (explaining clearly how the study/system was built and how it works is the priority; figures clarify the mechanism).
+  - Results: Image / Table > Text (methods were already explained; let clear figures and tables carry the slide, and use text to explain non-obvious findings or complex visuals — omit extra text when the figure or table is already self-explanatory).
+- Let the model genuinely understand the source manuscript and organize modules naturally; dynamically merge closely related background points instead of fragmenting one idea across multiple sparse slides.
+- Prune tangential/secondary details for smooth storytelling; mention minor points briefly in the spoken transcript instead of putting them on slides.
+- Speaker Notes MUST be a verbatim first-person spoken transcript the presenter can read aloud on stage (not meta-instructions).
+- Choose single-image + text orientation dynamically from the cropped image's actual aspect ratio and shape (wide/flat figures -> top text / bottom figure; tall/square figures -> left-right split); when two equally important related items share a slide, align their visual weight cleanly (often left-right).
+- Preprocess paper figures before layout: trim excess white margins and crop out corner paper sub-figure markers like (a), (b).
+- Academic tables MUST be proper three-line tables (top rule + header bottom rule + bottom rule); place footnotes either tightly attached below the table or as a clearly readable standalone text block.
+- Never use oversized advertising-style KPI hero numbers; express results calmly in concise academic text and clean tables.
+- Maximize the size of detail-rich experimental figures so fine markers and labels remain clear when projected; pair companion data tables with result figures on the same slide when they directly belong together.
+- Conclusion slide must use the standard Title and Content layout (reserve Closing and Contact Info strictly for the final Thank You / Questions? slide).
+- Keep the overall style calm, restrained, and clarity-first — avoid flashy AI ornamentation, gimmicky two-tone colored words in titles, or decorative badges.
+- Author slides module-by-module (not all at once) and visually inspect each slide/module for excessive whitespace, balance, and clarity before moving on.
