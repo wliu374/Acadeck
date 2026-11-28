@@ -226,7 +226,14 @@ def _ingest_user_media(workspace: Path, media_dir: Path | list[Path] | None) -> 
 
 
 def _convert_pdf_with_pymupdf(pdf_path: Path, output_folder: Path) -> dict:
-    """General-purpose PyMuPDF fallback when markitdown[pdf] is unavailable."""
+    """General-purpose PyMuPDF fallback when markitdown[pdf] is unavailable.
+
+    On scientific PDFs where multi-panel figures combine tiled raster XObjects
+    with vector axes/labels and a `Figure N.` caption, renders the clean cropped
+    figure region at 220 DPI (filtering rotated outer-margin publisher download
+    watermarks) instead of exploding the figure into unlabeled fragments.
+    """
+    import re
     import pymupdf
 
     output_folder.mkdir(parents=True, exist_ok=True)
@@ -237,27 +244,89 @@ def _convert_pdf_with_pymupdf(pdf_path: Path, output_folder: Path) -> dict:
     pages_md: list[str] = []
     img_lines: list[str] = []
     seen_xrefs: set[int] = set()
+    fig_cap_re = re.compile(r"^(?:Figure|Fig\.?)\s+(\d+)\s*[.:\-–—]?\s+(?!\(Continued\))", re.IGNORECASE)
     try:
         for pno, page in enumerate(doc, 1):
             txt = page.get_text("text").strip()
             if txt:
                 pages_md.append(f"<!-- Page {pno} -->\n\n{txt}")
-            for info in page.get_images(full=True):
-                xref = info[0]
-                if xref in seen_xrefs:
-                    continue
-                seen_xrefs.add(xref)
-                try:
-                    base_img = doc.extract_image(xref)
-                    w, h = int(base_img.get("width") or 0), int(base_img.get("height") or 0)
-                    if w < 80 or h < 80:
+
+            page_rect = page.rect
+            blocks = page.get_text("blocks")
+            cap_blocks = []
+            header_y1 = 0.0
+            for b in blocks:
+                bx0, by0, bx1, by1, btxt = b[0], b[1], b[2], b[3], (b[4] or "").strip().replace("\n", " ")
+                if by1 <= page_rect.height * 0.075 and len(btxt) < 140:
+                    header_y1 = max(header_y1, by1)
+                m = fig_cap_re.match(btxt)
+                if m and by0 > page_rect.height * 0.25:
+                    cap_blocks.append((int(m.group(1)), by0, by1, btxt))
+
+            xobjs = page.get_images(full=True)
+            drawings = page.get_drawings()
+            rendered_composite = False
+
+            if cap_blocks and (len(xobjs) >= 4 or len(drawings) >= 20):
+                cap_blocks.sort(key=lambda c: c[1])
+                fig_num, cap_y0, _, _ = cap_blocks[0]
+                top_lim = max(header_y1 + 4.0, page_rect.height * 0.055)
+                bot_lim = cap_y0 - 4.0
+                if bot_lim - top_lim >= 120.0:
+                    ux0, uy0, ux1, uy1 = page_rect.width, bot_lim, 0.0, top_lim
+                    found_any = False
+                    for info in xobjs:
+                        for r in page.get_image_rects(info[0]):
+                            if r.y1 > top_lim and r.y0 < bot_lim and r.width > 5 and r.height > 5:
+                                ux0 = min(ux0, max(0.0, r.x0))
+                                uy0 = min(uy0, max(top_lim, r.y0))
+                                ux1 = max(ux1, min(page_rect.width, r.x1))
+                                uy1 = max(uy1, min(bot_lim, r.y1))
+                                found_any = True
+                    for b in blocks:
+                        bx0, by0, bx1, by1 = b[0], b[1], b[2], b[3]
+                        btxt_l = (b[4] or "").strip().lower()
+                        if "downloaded from" in btxt_l or (
+                            (bx1 - bx0) < 22.0 and (by1 - by0) > 140.0 and (bx0 > page_rect.width * 0.90 or bx1 < page_rect.width * 0.10)
+                        ):
+                            continue
+                        if by0 >= top_lim and by1 <= bot_lim + 2.0:
+                            ux0 = min(ux0, max(0.0, bx0))
+                            uy0 = min(uy0, max(top_lim, by0))
+                            ux1 = max(ux1, min(page_rect.width, bx1))
+                            uy1 = max(uy1, min(bot_lim, by1))
+                            found_any = True
+                    if found_any and (ux1 - ux0) >= 180.0 and (uy1 - uy0) >= 120.0:
+                        pad = 6.0
+                        clip = pymupdf.Rect(
+                            max(0.0, ux0 - pad),
+                            max(top_lim, uy0 - pad),
+                            min(page_rect.width, ux1 + pad),
+                            min(bot_lim, uy1 + pad),
+                        )
+                        pix = page.get_pixmap(clip=clip, dpi=220, alpha=False)
+                        out_img = images_dir / f"pdf_p{pno:02d}_figure{fig_num}.png"
+                        pix.save(str(out_img))
+                        img_lines.append(f"- {out_img}: {pix.width}x{pix.height}")
+                        rendered_composite = True
+
+            if not rendered_composite:
+                for info in xobjs:
+                    xref = info[0]
+                    if xref in seen_xrefs:
                         continue
-                    ext = base_img.get("ext") or "png"
-                    out_img = images_dir / f"pdf_p{pno:02d}_{xref}.{ext}"
-                    out_img.write_bytes(base_img["image"])
-                    img_lines.append(f"- {out_img}: {w}x{h}")
-                except Exception:
-                    continue
+                    seen_xrefs.add(xref)
+                    try:
+                        base_img = doc.extract_image(xref)
+                        w, h = int(base_img.get("width") or 0), int(base_img.get("height") or 0)
+                        if w < 80 or h < 80:
+                            continue
+                        ext = base_img.get("ext") or "png"
+                        out_img = images_dir / f"pdf_p{pno:02d}_{xref}.{ext}"
+                        out_img.write_bytes(base_img["image"])
+                        img_lines.append(f"- {out_img}: {w}x{h}")
+                    except Exception:
+                        continue
     finally:
         doc.close()
 

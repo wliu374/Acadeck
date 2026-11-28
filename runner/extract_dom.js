@@ -46,6 +46,18 @@
     return d === "inline" || d === "inline-block";
   }
 
+  function hasVisibleBoxStyle(cs) {
+    var bg = cs.backgroundColor || "";
+    if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") return true;
+    var sides = ["Top", "Right", "Bottom", "Left"];
+    for (var i = 0; i < sides.length; i++) {
+      var bw = parseFloat(cs["border" + sides[i] + "Width"]) || 0;
+      var bs = (cs["border" + sides[i] + "Style"] || "").toLowerCase();
+      if (bw > 0 && bs && bs !== "none" && bs !== "hidden") return true;
+    }
+    return false;
+  }
+
   function extractMixed(el) {
     var runs = [];
     var skipped = [];
@@ -65,15 +77,23 @@
         inlineNodes.push(n);
         runs.push({ t: n.nodeValue.replace(/\s+/g, " "), s: pick(getComputedStyle(el)) });
       } else if (n.nodeType === 1) {
-        if (n.tagName === "BR") {
+        var ntag = n.tagName.toLowerCase();
+        if (ntag === "br") {
           runs.push({ br: true });
           continue;
         }
-        if (n.tagName === "SCRIPT" || n.tagName === "STYLE") continue;
+        if (ntag === "script" || ntag === "style") continue;
         var ncs = getComputedStyle(n);
         if (ncs.display === "none" || ncs.visibility === "hidden") continue;
+        if (ntag === "svg" || ntag === "img" || ntag === "video") {
+          skipped.push(n);
+          continue;
+        }
         var isAbs = ncs.position === "absolute" || ncs.position === "fixed";
-        if (isAbs || !isInline(n)) {
+        var isEmptySwatch = n.textContent.trim() === "" && n.children.length === 0 && hasVisibleBoxStyle(ncs);
+        var hasLayoutGap = (parseFloat(ncs.marginRight) || 0) >= 6 || (parseFloat(ncs.marginLeft) || 0) >= 6;
+        var isStandaloneInline = ncs.display === "inline-block" || isEmptySwatch || hasLayoutGap;
+        if (isAbs || !isInline(n) || isStandaloneInline) {
           skipped.push(n);
           continue;
         }
@@ -98,7 +118,7 @@
           t: txt,
           s: pick(ncs),
           cls: typeof n.className === "string" ? n.className : "",
-          tag: n.tagName.toLowerCase()
+          tag: ntag
         });
       }
     }

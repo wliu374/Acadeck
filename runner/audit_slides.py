@@ -370,6 +370,29 @@ def audit_single_slide(
                         })
 
     # Container internal safety margin check (prevents PowerPoint Aptos font-metric overflow out of rounded panels)
+    # Also check direct-text tinted/bordered panels (where text is inside the panel element itself without an inner <p>)
+    for n in nodes:
+        if n.get("kind") != "node" or not n.get("runs") or not n.get("box"):
+            continue
+        nb, ns = n["box"], n.get("s") or {}
+        if nb.get("w", 0) < 120 or nb.get("h", 0) < 36 or (nb.get("w", 0) >= 1220 and nb.get("h", 0) >= 660):
+            continue
+        bg = str(ns.get("backgroundColor") or "").strip().lower()
+        has_bg = bool(bg and bg not in ("rgba(0, 0, 0, 0)", "transparent"))
+        has_bdr = any(_has_visible_border(ns, side) for side in ("Top", "Right", "Bottom", "Left"))
+        if not (has_bg or has_bdr):
+            continue
+        txt = "".join(r.get("t", "") for r in n["runs"]).strip()
+        fs = num(ns.get("fontSize")) or 20.0
+        pad_b = num(ns.get("paddingBottom"))
+        # Multi-line text in a direct-text rounded panel needs >= 22px bottom padding for PowerPoint 1-line wrap safety
+        if len(txt) >= 55 and nb["h"] >= fs * 2.2 and pad_b < 22.0:
+            issues.append({
+                "severity": "warning",
+                "code": "container_text_tight",
+                "message": f"Multi-line tinted panel has tight bottom padding ({pad_b:.0f}px < 22px): '{txt[:36]}'. Increase bottom padding/height to >= 24-28px so PowerPoint Aptos wrapping never overflows.",
+            })
+
     for cb in container_boxes:
         inner_texts = [
             (txt, tb) for txt, tb, _ in text_boxes
@@ -382,18 +405,39 @@ def audit_single_slide(
         if inner_texts:
             max_bot = max(tb["y"] + tb["h"] for _, tb in inner_texts)
             bot_pad = (cb["y"] + cb["h"]) - max_bot
-            if bot_pad < 14.0:
+            if bot_pad < 18.0:
                 sample_t = inner_texts[-1][0]
                 issues.append({
                     "severity": "warning",
                     "code": "container_text_tight",
-                    "message": f"Text inside tinted panel sits tight against bottom border ({bot_pad:.0f}px < 14px): '{sample_t[:36]}'. Increase bottom padding/height to >= 20px for PowerPoint safety.",
+                    "message": f"Text inside tinted panel sits tight against bottom border ({bot_pad:.0f}px < 18px): '{sample_t[:36]}'. Increase bottom padding/height to >= 24-28px for PowerPoint safety.",
                 })
 
-    # Detached table footnote check & figure-table vertical breathing room check
+    # Detached table footnote check, table-text overlap check, & figure-table vertical breathing room check
     for tbl in tables:
         tb = tbl["box"]
         tbl_bottom = tb["y"] + tb["h"]
+        is_compact_tbl = len(tbl.get("cols") or []) >= 4 and tb.get("w", 0) < 680
+        for txt, b, fs in text_boxes:
+            ix1, iy1 = max(tb["x"], b["x"]), max(tb["y"], b["y"])
+            ix2, iy2 = min(tb["x"] + tb["w"], b["x"] + b["w"]), min(tbl_bottom, b["y"] + b["h"])
+            iw, ih = ix2 - ix1, iy2 - iy1
+            if iw >= 10 and ih >= 4:
+                issues.append({
+                    "severity": "error",
+                    "code": "table_text_overlap",
+                    "message": f"Table overlaps text ({iw:.0f}x{ih:.0f}px): '{txt[:38]}'",
+                })
+            elif iw >= 20 and b["y"] >= tbl_bottom - 2:
+                # Account for PowerPoint cell wrapping pushing compact multi-column tables taller
+                gap_below = b["y"] - tbl_bottom
+                min_safe_gap = 14.0 if (is_compact_tbl and fs > 16.5) else 6.0
+                if gap_below < min_safe_gap:
+                    issues.append({
+                        "severity": "warning",
+                        "code": "table_text_overlap",
+                        "message": f"Text sits too close below table ({gap_below:.0f}px < {min_safe_gap:.0f}px): '{txt[:38]}'. Leave extra vertical buffer for PowerPoint table row wrapping.",
+                    })
         for mb in media_boxes:
             overlap_x = min(tb["x"] + tb["w"], mb["x"] + mb["w"]) - max(tb["x"], mb["x"])
             min_w = min(tb["w"], mb["w"])

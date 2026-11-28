@@ -413,12 +413,16 @@ def emit_table(slide, node: dict) -> None:
     for i, c in enumerate(cols):
         table.columns[i].width = px(max(c["w"], 20))
 
+    is_compact = len(cols) >= 4 and b.get("w", 0) < 680
+
     def fill_cell(cell, text, style, align_right, runs=None):
         # Slightly trim horizontal cell padding to prevent PowerPoint font-metric single-char wraps
-        cell.margin_left = px(max(2.0, num(style.get("paddingLeft", 6)) - 2.0))
-        cell.margin_right = px(max(2.0, num(style.get("paddingRight", 6)) - 2.0))
-        cell.margin_top = px(num(style.get("paddingTop", 4)))
-        cell.margin_bottom = px(num(style.get("paddingBottom", 4)))
+        h_trim = 4.0 if is_compact else 2.0
+        h_cap = 3.0 if is_compact else 12.0
+        cell.margin_left = px(min(h_cap, max(1.0, num(style.get("paddingLeft", 6)) - h_trim)))
+        cell.margin_right = px(min(h_cap, max(1.0, num(style.get("paddingRight", 6)) - h_trim)))
+        cell.margin_top = px(max(2.0, num(style.get("paddingTop", 4)) - (1.0 if is_compact else 0.0)))
+        cell.margin_bottom = px(max(2.0, num(style.get("paddingBottom", 4)) - (1.0 if is_compact else 0.0)))
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
         cell.fill.background()
         tf = cell.text_frame
@@ -691,7 +695,9 @@ def build(html_dir: Path, template_pptx: Path, out_pptx: Path, report_json: Path
             # into adjacent images or across enclosing rounded panel boundaries in PowerPoint.
             media_boxes = [
                 n["box"] for n in data["nodes"]
-                if (n["kind"] in ("svg", "video") or n.get("tag") == "img") and n.get("box")
+                if (n["kind"] in ("svg", "video") or n.get("tag") == "img")
+                and n.get("box")
+                and (n["box"].get("w", 0) >= 48 or n["box"].get("h", 0) >= 48)
             ]
             container_boxes = []
             for n in data["nodes"]:

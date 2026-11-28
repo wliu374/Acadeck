@@ -16,7 +16,7 @@ You MUST work **MODULE BY MODULE** (never generate all slides blindly in one pas
 ## CRITICAL: Real Template Mounting, Confident Projection Typography & Human-Crafted Aesthetics
 1. **Exact HTML Root, Symmetric Margins & `data-pptx-layout` Mapping**:
    - Wrap slide content inside `<div class="slide" data-pptx-layout="...">` (`width: 1280px; height: 720px; position: relative; overflow: hidden;`).
-   - Keep all foreground content within **symmetric left/right margins** (`left: 80–88px`, `right <= 1192–1200px`) — never let long text lines creep close to the right edge!
+   - Keep all foreground content within **symmetric left/right margins** (`left: 80–88px`, `right <= 1192–1200px`) — never let long text lines creep close to the right edge! Keep the agenda slide clean (`Outline`, concise section titles only, no long subtitles, and never casual labels like `Wrap-up`).
    - Use ONLY real master layout names from the active template (e.g., Slide 1 = `Title Slide`, section dividers = `Section Slide`, all content slides **INCLUDING `Conclusion`** = `Title and Content`, final `Thank You / Questions?` ONLY = `Closing and Contact Info`).
    - Set `.slide { background: #FEFDFA url("../template_bg/<bg>.png") no-repeat center/1280px 720px; }` for preview only — `export_on_template.py` strips it so the authentic template master shows through.
    - **NEVER draw fake page numbers, bottom footers, template logos, or full-canvas background rects.**
@@ -55,7 +55,7 @@ You MUST work **MODULE BY MODULE** (never generate all slides blindly in one pas
 6. **Academic Three-Line Tables & Projector-Visible Highlighting**:
    - Every `<table>` MUST explicitly include all three horizontal rules (`thead tr:first-child th` top `2px`, `thead th` bottom `1.5px`, `tbody tr:last-child td` bottom `2px`).
    - Highlight the featured/proposed row with a **clearly visible calm tint** (**`#FADCDC`** soft rose, **`#DCEBFB`** soft academic blue, or **`#DFF1E6`** soft sage) + bold text so it reads unmistakably on a projector!
-   - Attach table notes tightly below the table (`margin-top: 8–12px`) or format them cleanly (`>= 16px`).
+   - Attach table notes tightly below the table (`margin-top: 8–12px`) or format them cleanly (`>= 16px`), and give compact side-by-side table columns enough width so short words (`Overall`, `Test`) never wrap unexpectedly in PowerPoint and collide with text below (`table_text_overlap` audited automatically!). Leave `>= 28–32px` bottom breathing room inside multi-line tinted rounded panels so a 1-line PowerPoint wrap never overflows the panel border.
 
 7. **Verbatim Speaker Notes**:
    - NEVER render `> Speaker Notes:` visibly on the slide; copy each slide's full first-person spoken transcript verbatim into `<script type="text/plain" id="memslides-speaker-notes">...</script>`.

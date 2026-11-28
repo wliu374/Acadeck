@@ -447,6 +447,27 @@ def test_audit_slides_catches_tight_figure_table_gap_and_missing_video(tmp_path:
     assert "table_font_small" in codes2
     assert "right_safe_zone" in codes2
 
+    # Verify table-text overlap and direct-text tinted panel bottom-padding guard
+    overflow_data = {
+        "pptxLayout": "Title and Content",
+        "speakerNotes": "Here we summarize the final impact and validation.",
+        "nodes": [
+            {
+                "kind": "table",
+                "box": {"x": 660, "y": 140, "w": 520, "h": 180},
+                "tableStyle": {},
+                "cols": [{"w": 130, "text": "A", "s": {"fontSize": "18px", "borderTopWidth": "2px", "borderTopStyle": "solid", "borderTopColor": "rgb(0,0,0)", "borderBottomWidth": "1.5px", "borderBottomStyle": "solid", "borderBottomColor": "rgb(0,0,0)", "fontFamily": "Aptos"}} for _ in range(4)],
+                "rows": [{"h": 40, "cells": [{"text": "1", "s": {"fontSize": "18px", "borderBottomWidth": "2px", "borderBottomStyle": "solid", "borderBottomColor": "rgb(0,0,0)"}} for _ in range(4)]}],
+            },
+            {"kind": "node", "tag": "p", "box": {"x": 660, "y": 310, "w": 500, "h": 24}, "s": {"fontSize": "18px", "fontFamily": "Aptos"}, "runs": [{"t": "Overlapping table footnote text", "s": {"fontSize": "18px"}}]},
+            {"kind": "node", "tag": "div", "box": {"x": 88, "y": 460, "w": 1080, "h": 92}, "s": {"fontSize": "22px", "fontFamily": "Aptos", "backgroundColor": "rgb(232, 241, 250)", "paddingBottom": "14px"}, "runs": [{"t": "Impact: Defining where invasion begins offers a framework for studying spatially defined mechanisms of progression and therapeutic targets.", "s": {"fontSize": "22px"}}]},
+        ],
+    }
+    rep3 = aud.audit_single_slide(slide_path, overflow_data, preferred_font="Aptos")
+    codes3 = {i["code"] for i in rep3["issues"]}
+    assert "table_text_overlap" in codes3
+    assert "container_text_tight" in codes3
+
 
 
 

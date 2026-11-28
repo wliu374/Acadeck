@@ -27,7 +27,7 @@ Do NOT apply one uniform layout or text-to-image ratio across the whole deck. Ad
     - **All Matching Soft Rounded-Corner Panels**: Wrap **every** sibling peer in a matching rounded rectangle (`border-radius: 10–14px`), distinguishing the focal peer through tint choice (e.g., Warm Stone `#EFECE4` for baseline peers + Soft Rose `#FCEAEA` or Soft Academic Blue `#E8F1FA` for the focal peer).
   - **Single Standalone Focal Block & Text-Edge Alignment**: Reserve a lone rounded-corner panel strictly for a **structurally distinct focal band** outside a peer list (e.g., full-width *Overall Goal*, *Key Equation*, *Broader Impact*, or a standalone summary callout below bullets). Whenever a tinted panel stacks in the same column as unboxed text, align the **inner text left edges** cleanly so vertical reading lines never zig-zag.
   - **Consistent Subtle Borders (`1px`)**: Every tinted rounded panel MUST include its matching `1px` subtle border so paired or grouped panels always have crisp, consistent edges (never one bordered and one borderless).
-  - **PowerPoint Container Overflow Buffer**: Because PowerPoint renders `Aptos` ~8–12% taller/wider than headless Chrome, always give rounded tinted containers generous padding (`padding: 20px 26px 26px 24px`), keep text concise (`<= 4` lines in narrow columns), and leave **`>= 22px`** spare vertical breathing room inside the container bottom so text NEVER touches or overflows the border in PowerPoint.
+  - **PowerPoint Container Overflow Buffer**: Because PowerPoint renders `Aptos` ~10–12% wider/taller than headless Chrome, always give rounded tinted containers generous padding (`padding: 20px 26px 26px 24px`), keep text concise (`<= 4` lines in narrow columns), avoid locking a tight fixed `height` on multi-line panels, and leave **at least 1 extra line of vertical breathing room (`>= 28–32px`)** inside the container bottom so a 1-line wrap in PowerPoint NEVER pushes text past the bottom border.
 - **Projector-Calibrated 7-Palette Soft-Tint System** *(distinct enough to read clearly on a bright projector — never washed-out near-white `#F5F4F0`! — while staying calm and academic)*:
 
   | Palette Role | Fill | Matching Subtle Border (`1px`, required) | Matching Heading / Accent | Typical Semantic Use |
@@ -118,9 +118,9 @@ Let the **cropped image/video's actual geometry** + **section priority** determi
    - Inner body rows may use light hairlines (`1px solid #E2E0D8`); avoid heavy vertical gridlines.
 2. **Projector-Visible Featured Row Highlight**:
    - Whenever highlighting the proposed method or summary row (`tr.ours` / `tr.total`), use a **clearly visible, calm soft tint** — **`#FADCDC`** (soft rose-red), **`#DCEBFB`** (soft academic blue), or **`#DFF1E6`** (soft sage) — paired with bold text so the highlighted row stands out unmistakably on a projector (never faint `#FDF5F5`!).
-3. **Table Typography**:
+3. **Table Typography & PowerPoint Column Headroom**:
    - **Wide / Full-Width Tables (≤ 5 rows)**: Use generous **`20–22px`** header and cell font sizes so every number reads crisply from the back row!
-   - **Compact Side-by-Side Tables**: Use **`17–19px`** (never under `17px`).
+   - **Compact Side-by-Side Tables**: Use **`17–19px`** (never under `17px`), give short label columns (e.g., `Test`, `Overall`) enough width so single words do not break mid-word in PowerPoint, and leave a comfortable vertical buffer below the table before any footnote or bullet text (checked by `table_text_overlap`).
 4. **Table–Figure Separation (Bounded Sweet Spot)**:
    - Keep vertical separation between a stacked table and figure strictly inside **`20–32px`** (enforced automatically by `figure_table_gap_tight` `< 18px` and `figure_table_gap_excessive` `> 42px` in `audit_slides.py`).
 5. **Footnote / Table Note Placement**:
@@ -164,7 +164,7 @@ Execute Stage 2 strictly **one module at a time**:
    - `text_overlap_collision` (zero overlapping text)
    - `text_image_overlap` & `text_image_gutter_tight` (zero text occluded by adjacent images; `>= 22px` horizontal gutter)
    - `container_text_tight` (flags text inside rounded/tinted containers that lacks sufficient right/bottom safety padding for PowerPoint rendering)
-   - `figure_table_overlap`, `figure_table_gap_tight` (`< 18px`), & `figure_table_gap_excessive` (`> 42px`)
+   - `figure_table_overlap`, `table_text_overlap`, `figure_table_gap_tight` (`< 18px`), & `figure_table_gap_excessive` (`> 42px`)
    - `table_font_small` (flags wide spacious tables with undersized `< 18.5px` text)
    - `video_asset_missing` / `video_poster_missing`
    - `excessive_whitespace` & `dead_half_void`
