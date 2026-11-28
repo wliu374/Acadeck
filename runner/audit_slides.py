@@ -38,7 +38,7 @@ from PIL import Image, ImageDraw, ImageFont
 RUNNER_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(RUNNER_DIR))
 
-from export_on_template import CHROME, color, dump_dom, num  # noqa: E402
+from export_on_template import CHROME, color, dump_dom, num, office_cloud_font_css  # noqa: E402
 
 META_NOTE_RE = re.compile(
     r"^\s*(explain|walk through|highlight|present|emphasize|show the audience|discuss|mention|point out|summarize)\b",
@@ -68,22 +68,35 @@ def slide_index_from_name(path: Path) -> int:
 
 
 def render_slide_png(html_path: Path, png_path: Path) -> bool:
-    res = subprocess.run(
-        [
-            CHROME,
-            "--headless=new",
-            "--disable-gpu",
-            "--hide-scrollbars",
-            "--no-sandbox",
-            "--allow-file-access-from-files",
-            "--window-size=1280,720",
-            "--virtual-time-budget=3000",
-            f"--screenshot={png_path}",
-            html_path.resolve().as_uri(),
-        ],
-        capture_output=True,
-        timeout=60,
-    )
+    raw = html_path.read_text(encoding="utf-8")
+    font_css = office_cloud_font_css()
+    if font_css and "__memslides_cloud_fonts" not in raw:
+        style_tag = f'<style id="__memslides_cloud_fonts">\n{font_css}\n</style>'
+        patched = raw.replace("</head>", style_tag + "\n</head>", 1) if "</head>" in raw else (style_tag + "\n" + raw)
+        target = html_path.with_name(f".__render_{html_path.name}")
+        target.write_text(patched, encoding="utf-8")
+    else:
+        target = html_path
+    try:
+        res = subprocess.run(
+            [
+                CHROME,
+                "--headless=new",
+                "--disable-gpu",
+                "--hide-scrollbars",
+                "--no-sandbox",
+                "--allow-file-access-from-files",
+                "--window-size=1280,720",
+                "--virtual-time-budget=3000",
+                f"--screenshot={png_path}",
+                target.resolve().as_uri(),
+            ],
+            capture_output=True,
+            timeout=60,
+        )
+    finally:
+        if target != html_path and target.exists():
+            target.unlink(missing_ok=True)
     return res.returncode == 0 and png_path.exists()
 
 
@@ -411,6 +424,24 @@ def audit_single_slide(
                     "severity": "warning",
                     "code": "container_text_tight",
                     "message": f"Text inside tinted panel sits tight against bottom border ({bot_pad:.0f}px < 18px): '{sample_t[:36]}'. Increase bottom padding/height to >= 24-28px for PowerPoint safety.",
+                })
+        # Also verify no external unboxed text overlaps this tinted/bordered panel
+        for txt, tb, _ in text_boxes:
+            is_inside_or_same = (
+                cb["x"] <= tb["x"] + 2
+                and cb["y"] <= tb["y"] + 2
+                and tb["x"] + tb["w"] <= cb["x"] + cb["w"] + 2
+                and tb["y"] + tb["h"] <= cb["y"] + cb["h"] + 2
+            )
+            if is_inside_or_same:
+                continue
+            ix1, iy1 = max(cb["x"], tb["x"]), max(cb["y"], tb["y"])
+            ix2, iy2 = min(cb["x"] + cb["w"], tb["x"] + tb["w"]), min(cb["y"] + cb["h"], tb["y"] + tb["h"])
+            if (ix2 - ix1) >= 16 and (iy2 - iy1) >= 3:
+                issues.append({
+                    "severity": "error",
+                    "code": "text_container_overlap",
+                    "message": f"External text overlaps tinted/bordered panel ({ix2-ix1:.0f}x{iy2-iy1:.0f}px): '{txt[:38]}'",
                 })
 
     # Detached table footnote check, table-text overlap check, & figure-table vertical breathing room check

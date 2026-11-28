@@ -154,16 +154,76 @@ def table_no_style(graphic_frame) -> None:
     tblPr.append(sid)
 
 
+_CLOUD_FONT_CSS_CACHE: str | None = None
+
+
+def office_cloud_font_css() -> str:
+    """Discover Microsoft Office CloudFonts (e.g. Aptos) cached under LOCALAPPDATA so
+    headless Chrome measures and renders the exact same TTF glyph metrics as PowerPoint."""
+    global _CLOUD_FONT_CSS_CACHE
+    if _CLOUD_FONT_CSS_CACHE is not None:
+        return _CLOUD_FONT_CSS_CACHE
+
+    rules: list[str] = []
+    local_app = os.environ.get("LOCALAPPDATA", "")
+    cloud_root = Path(local_app) / "Microsoft" / "FontCache" / "4" / "CloudFonts" if local_app else None
+    if cloud_root and cloud_root.is_dir():
+        from PIL import ImageFont
+
+        style_map = {
+            "regular": (400, "normal"),
+            "italic": (400, "italic"),
+            "bold": (700, "normal"),
+            "bold italic": (700, "italic"),
+            "light": (300, "normal"),
+            "light italic": (300, "italic"),
+            "semibold": (600, "normal"),
+            "semibold italic": (600, "italic"),
+            "extrabold": (800, "normal"),
+            "black": (900, "normal"),
+        }
+        seen: set[tuple[str, int, str]] = set()
+        for ttf in sorted(cloud_root.glob("*/*.ttf")):
+            try:
+                fam, sty = ImageFont.truetype(str(ttf), 20).getname()
+            except Exception:
+                continue
+            key_sty = (sty or "").strip().lower()
+            if not fam or key_sty not in style_map:
+                continue
+            weight, fstyle = style_map[key_sty]
+            sig = (fam.lower(), weight, fstyle)
+            if sig in seen:
+                continue
+            seen.add(sig)
+            uri = ttf.resolve().as_uri()
+            fam_esc = fam.replace("'", "\\'")
+            rules.append(
+                f"@font-face {{ font-family: '{fam_esc}'; src: url('{uri}') format('truetype'); "
+                f"font-weight: {weight}; font-style: {fstyle}; }}"
+            )
+
+    _CLOUD_FONT_CSS_CACHE = "\n".join(rules)
+    return _CLOUD_FONT_CSS_CACHE
+
+
 def dump_dom(html_path: Path, tmp_dir: Path) -> dict:
-    """Inject extract_dom.js if not already referenced, then dump DOM via Chrome."""
+    """Inject Office CloudFonts @font-face + extract_dom.js, then dump DOM via Chrome."""
     raw = html_path.read_text(encoding="utf-8")
+    font_css = office_cloud_font_css()
+    inject_parts: list[str] = []
+    if font_css and "__memslides_cloud_fonts" not in raw:
+        inject_parts.append(f'<style id="__memslides_cloud_fonts">\n{font_css}\n</style>')
     if "extract_dom.js" not in raw:
         js_uri = EXTRACT_JS.resolve().as_uri()
-        inject = f'<script src="{js_uri}"></script>'
+        inject_parts.append(f'<script src="{js_uri}"></script>')
+
+    if inject_parts:
+        inject = "\n".join(inject_parts)
         if "</head>" in raw:
             patched = raw.replace("</head>", inject + "\n</head>", 1)
         else:
-            patched = raw + "\n" + inject
+            patched = inject + "\n" + raw
         # Keep relative paths working by writing temporary sibling file in same dir
         tmp_html = html_path.with_name(f".__extract_{html_path.name}")
         tmp_html.write_text(patched, encoding="utf-8")
@@ -224,12 +284,15 @@ def add_text(slide, node: dict, media_boxes: list[dict] | None = None, container
     nb = node["box"]
     if container_boxes:
         for cb in container_boxes:
-            if (
+            if abs(cb["x"] - nb["x"]) < 1 and abs(cb["w"] - nb["w"]) < 1 and abs(cb["y"] - nb["y"]) < 1:
+                # Direct-text colored panel: never let extra_w extend text past the panel's own right border
+                pr_self = num(s.get("paddingRight", 8))
+                max_right = min(max_right, cb["x"] + cb["w"] - max(4.0, pr_self - 4.0))
+            elif (
                 cb["x"] <= nb["x"] + 2
                 and cb["y"] <= nb["y"] + 2
                 and nb["x"] + nb["w"] <= cb["x"] + cb["w"] + 2
                 and nb["y"] + nb["h"] <= cb["y"] + cb["h"] + 2
-                and not (abs(cb["x"] - nb["x"]) < 1 and abs(cb["w"] - nb["w"]) < 1)
             ):
                 max_right = min(max_right, cb["x"] + cb["w"] - 8.0)
     if media_boxes:
@@ -249,9 +312,12 @@ def add_text(slide, node: dict, media_boxes: list[dict] | None = None, container
         tf.vertical_anchor = MSO_ANCHOR.TOP
 
     paras = [[]]
+    para_gaps: list[float] = [0.0]
     for r in node["runs"]:
         if r.get("br"):
+            para_gaps[-1] = float(r.get("spaceAfterPx") or 0.0)
             paras.append([])
+            para_gaps.append(0.0)
         else:
             paras[-1].append(r)
 
@@ -263,7 +329,7 @@ def add_text(slide, node: dict, media_boxes: list[dict] | None = None, container
         if lh > 0 and lh < fs * 2.2:
             p.line_spacing = round(lh / fs, 3)
         p.space_before = Pt(0)
-        p.space_after = Pt(0)
+        p.space_after = Pt(round(para_gaps[i] * PT_PER_PX, 1)) if para_gaps[i] > 0 else Pt(0)
         if i == 0 and prefix and runs:
             pre_run = p.add_run()
             pre_run.text = prefix
@@ -712,31 +778,110 @@ def build(html_dir: Path, template_pptx: Path, out_pptx: Path, report_json: Path
                     container_boxes.append(nb)
 
             n_text = n_rect = n_pic = n_svg = n_tab = n_vid = 0
-            for node in data["nodes"]:
+            nodes_list = data["nodes"]
+            ni = 0
+            while ni < len(nodes_list):
+                node = nodes_list[ni]
                 if node["kind"] == "table":
                     emit_table(slide, node)
                     n_tab += 1
+                    ni += 1
                     continue
                 if node["kind"] == "svg":
                     svg_counter += 1
                     emit_svg(slide, node, tmp_dir, svg_counter)
                     n_svg += 1
+                    ni += 1
                     continue
                 if node["kind"] == "video":
                     vid_counter += 1
                     emit_video(slide, node, html_dir, tmp_dir, vid_counter)
                     n_vid += 1
+                    ni += 1
                     continue
                 if node.get("tag") == "img":
                     emit_picture(slide, node, html_dir)
                     n_pic += 1
+                    ni += 1
                     continue
+
+                # Group consecutive sibling <li> items of the same vertical list into one unified
+                # PowerPoint text frame so any extra wrapped word automatically pushes subsequent bullets down.
+                if (
+                    node.get("tag") == "li"
+                    and node.get("listType") in ("ul", "ol")
+                    and node.get("runs")
+                    and color((node.get("s") or {}).get("backgroundColor")) is None
+                ):
+                    group = [node]
+                    nj = ni + 1
+                    while nj < len(nodes_list):
+                        cand = nodes_list[nj]
+                        if (
+                            cand.get("kind") == "node"
+                            and cand.get("tag") == "li"
+                            and cand.get("listType") == node.get("listType")
+                            and cand.get("listIndex") == group[-1].get("listIndex", 0) + 1
+                            and cand.get("runs")
+                            and color((cand.get("s") or {}).get("backgroundColor")) is None
+                            and abs(cand["box"]["x"] - node["box"]["x"]) <= 4
+                            and cand["box"]["y"] >= group[-1]["box"]["y"]
+                        ):
+                            group.append(cand)
+                            nj += 1
+                        else:
+                            break
+                    if len(group) > 1:
+                        combined_runs = []
+                        max_w_grp = 0.0
+                        for gi, gnode in enumerate(group):
+                            gb, gs = gnode["box"], gnode["s"]
+                            pl_g, pr_g = num(gs.get("paddingLeft")), num(gs.get("paddingRight"))
+                            max_w_grp = max(max_w_grp, gb["w"] - pl_g - pr_g)
+                            p_pre = "• " if gnode.get("listType") == "ul" else f"{gnode.get('listIndex', gi + 1)}. "
+                            first_rs = dict(gnode["runs"][0]["s"])
+                            combined_runs.append({
+                                "t": p_pre,
+                                "s": {**first_rs, "fontWeight": "700", "color": "rgb(208, 0, 0)"},
+                            })
+                            for r in gnode["runs"]:
+                                combined_runs.append(r)
+                            if gi < len(group) - 1:
+                                gap_px = max(4.0, group[gi + 1]["box"]["y"] - (gb["y"] + gb["h"]))
+                                combined_runs.append({"br": True, "spaceAfterPx": gap_px})
+                        first_b, first_s = group[0]["box"], group[0]["s"]
+                        last_b = group[-1]["box"]
+                        pl0, pt0 = num(first_s.get("paddingLeft")), num(first_s.get("paddingTop"))
+                        merged_node = {
+                            "kind": "node",
+                            "tag": "div",
+                            "box": {
+                                "x": first_b["x"],
+                                "y": first_b["y"],
+                                "w": max(b_it["box"]["w"] for b_it in group),
+                                "h": (last_b["y"] + last_b["h"]) - first_b["y"],
+                            },
+                            "textBox": {
+                                "x": max(8.0, first_b["x"] + pl0 - 18.0),
+                                "y": first_b["y"] + pt0,
+                                "w": max_w_grp + 18.0,
+                                "h": (last_b["y"] + last_b["h"]) - first_b["y"],
+                            },
+                            "s": first_s,
+                            "runs": combined_runs,
+                        }
+                        add_text(slide, merged_node, media_boxes=media_boxes, container_boxes=container_boxes)
+                        n_text += 1
+                        ni = nj
+                        continue
+
                 before = len(slide.shapes._spTree)
                 emit_box(slide, node)
                 n_rect += len(slide.shapes._spTree) - before
                 if node.get("runs"):
                     add_text(slide, node, media_boxes=media_boxes, container_boxes=container_boxes)
                     n_text += 1
+                ni += 1
 
             notes = (data.get("speakerNotes") or "").strip()
             if notes:
