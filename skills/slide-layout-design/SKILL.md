@@ -1,6 +1,6 @@
 ---
 name: slide-layout-design
-description: General-purpose academic & technical slide composition, aspect-ratio layout selection, figure & video preprocessing, refined visual craft, three-line table formatting, and module-by-module visual audit workflow for fixed 16:9 HTML-to-PPTX decks.
+description: General-purpose academic & technical slide composition, aspect-ratio layout selection, figure & video preprocessing, projector-calibrated soft-tint palettes, human-crafted visual restraint, projection typography, three-line table formatting, and module-by-module visual audit workflow for fixed 16:9 HTML-to-PPTX decks.
 ---
 
 # Slide Layout Design & Visual Audit Skill
@@ -15,29 +15,59 @@ Use this skill during **Stage 1.5 (Layout Planning)** and **Stage 2 (Deck Design
 
 ---
 
-## 2. Section-Aware Text vs. Visual Hierarchy & Structural Clarity
-Do NOT apply one uniform layout or text-to-image ratio across the whole deck. Adapt composition to the communicative role of each section:
+## 2. Section-Aware Text vs. Visual Hierarchy & Visual Container Discipline
+Do NOT apply one uniform layout or text-to-image ratio across the whole deck. Adapt composition to the communicative role of each section — while maintaining **calm, human-crafted restraint**:
 
+### Visual Container Discipline & Projector-Calibrated Soft-Tint Palette
+- **Avoid Repetitive Left Vertical Accent Bars**: NEVER stamp sharp colored left vertical stripes (`border-left: 4px solid ...`) across multiple slides, parallel columns, Limitations/Next Steps rows, or Conclusion points. Overusing left vertical stripes immediately looks mechanical and "AI-generated".
+- **Open Typography as Default**: Most content slides look cleanest with **unboxed open typography** — confident bold subheadings (`26–30px`), generous body type (`22–28px`), crisp alignment, symmetric margins (`left >= 80–88px`, `right <= 1192–1200px`), and calm whitespace.
+- **Soft Rounded-Corner Color Panels (`border-radius: 10–14px`) & Parallel-Peer Consistency**:
+  - **Sibling Peer Consistency (Mandatory)**: Parallel peer items in the same row or stack (whether 2, 3, or more columns/blocks) MUST share the **same container treatment** — **NEVER mix unboxed peers with a single boxed peer** (e.g., never leave 2 columns bare and wrap only the 3rd column in a rectangle, or wrap only 1 item in a 3-item vertical list). Depending on slide density and visual weight, choose ONE consistent treatment for all peers:
+    - **All Open Typography**: Confident bold subheadings, generous body type, crisp alignment, optional ultra-light hairline dividers; highlight the focal peer with bold accent color rather than a lone box.
+    - **All Matching Soft Rounded-Corner Panels**: Wrap **every** sibling peer in a matching rounded rectangle (`border-radius: 10–14px`), distinguishing the focal peer through tint choice (e.g., Warm Stone `#EFECE4` for baseline peers + Soft Rose `#FCEAEA` or Soft Academic Blue `#E8F1FA` for the focal peer).
+  - **Single Standalone Focal Block & Text-Edge Alignment**: Reserve a lone rounded-corner panel strictly for a **structurally distinct focal band** outside a peer list (e.g., full-width *Overall Goal*, *Key Equation*, *Broader Impact*, or a standalone summary callout below bullets). Whenever a tinted panel stacks in the same column as unboxed text, align the **inner text left edges** cleanly so vertical reading lines never zig-zag.
+  - **Consistent Subtle Borders (`1px`)**: Every tinted rounded panel MUST include its matching `1px` subtle border so paired or grouped panels always have crisp, consistent edges (never one bordered and one borderless).
+  - **PowerPoint Container Overflow Buffer**: Because PowerPoint renders `Aptos` ~8–12% taller/wider than headless Chrome, always give rounded tinted containers generous padding (`padding: 20px 26px 26px 24px`), keep text concise (`<= 4` lines in narrow columns), and leave **`>= 22px`** spare vertical breathing room inside the container bottom so text NEVER touches or overflows the border in PowerPoint.
+- **Projector-Calibrated 7-Palette Soft-Tint System** *(distinct enough to read clearly on a bright projector — never washed-out near-white `#F5F4F0`! — while staying calm and academic)*:
+
+  | Palette Role | Fill | Matching Subtle Border (`1px`, required) | Matching Heading / Accent | Typical Semantic Use |
+  |---|---|---|---|---|
+  | **Warm Stone** | `#EFECE4` | `#DDD8CC` | `#2B3036` | Baseline, current practice, limitations, neutral context |
+  | **Soft Rose** | `#FCEAEA` | `#EBC8C8` | `#B80000` | Pain point, research gap, challenge, primary takeaway |
+  | **Soft Academic Blue** | `#E8F1FA` | `#C2D7EC` | `#1D4F7A` | Overall goal, technical blueprint, broader impact, method highlight |
+  | **Soft Sage Green** | `#E8F4EC` | `#BFDCC9` | `#245C3A` | Advantages, positive outcomes, field/biological context, solution |
+  | **Soft Warm Amber** | `#FAF2E1` | `#E8D5AE` | `#8A5A10` | Decision rule / formula, trade-off, key parameter, caution |
+  | **Soft Slate Violet** | `#F0ECF8` | `#D4C9EA` | `#4C3A78` | Model / algorithm highlight, statistical design, architecture note |
+  | **Soft Mist Teal** | `#E6F4F4` | `#BDDFDF` | `#185E63` | Workflow comparison, cross-disciplinary bridge, future direction |
+
+  - **Harmony Rule**: Vary tints thoughtfully across the deck so different semantic roles feel visually fresh and intentional (do NOT repeat the exact same gray box on every slide!), while keeping **at most 2 complementary tints on any single slide** (e.g., Soft Sage + Soft Rose for *Advantages vs. Limitations*; Warm Stone + Soft Academic Blue or Soft Mist Teal for *Limitations vs. Future Work*; Soft Warm Amber for a *Decision Rule*; Soft Academic Blue or Soft Rose for *Broader Impact*).
+  - Still NEVER create cluttered 4–6 small boxed card grids, dark thick outlines, drop shadows, or gradients.
+
+### Section Composition Rules
 1. **Background / Motivation / Research Gap (`Text > Image`)**:
-   - Never mix advantages, limitations, and elaborations into one flat undifferentiated bullet list. Visually separate semantic roles (**Advantages / Strengths**, **Current Limitations**, and **Research Gap**) using clean spatial zones, subtle tinted bands, or left accent bars so the logical arc is unmistakable at a glance.
-   - Supporting photos, real-world videos, or a refined conceptual `<svg>` diagram clarify the gap and prevent bare text-only walls.
+   - Never mix advantages, limitations, and elaborations into one flat undifferentiated bullet list. Clearly separate **Advantages / Context**, **Current Limitations**, and **Research Gap** using either clean open columns or 1–2 complementary softly tinted rounded-corner panels (e.g., Soft Sage vs. Soft Rose), paired with supporting photos, real-world videos, or a refined conceptual `<svg>` flow.
 2. **Goal & Objectives (`Text > Image`)**:
-   - Explicitly separate an overarching **Research Goal** statement at the top from the numbered **Objectives** beneath it so the audience sees how each objective serves the overarching goal.
-   - Pair with a grounded real-world photo or cropped demo `<video>` on the opposite side when available.
+   - Highlight the overarching **Goal** cleanly in a visibly distinct rounded-corner panel (e.g., Soft Academic Blue `#E8F1FA` or Soft Rose `#FCEAEA` with subtle border) and present the numbered **Objectives** beneath a prominent bold `26–30px` heading (`Objectives`) with generous `24–26px` body text. Pair with a grounded photo or cropped demo `<video>` on the right when available.
 3. **Materials & Methods — "How It Works" (`Text > Image`, Zero Label Repetition)**:
-   - Explaining clearly **how the system or study was constructed and how it works** is the primary goal — **never repeat component labels that already appear clearly inside the figure!**
-   - Use accompanying text to explain *design rationale, decoupling logic, operating parameters, or extensibility* that the schematic alone does not convey. If an architecture diagram is already fully labeled, keep top framing to a single sharp sentence and enlarge the figure.
-   - For multi-part model/architecture summaries (e.g., Encoder / Decoder / Deployment), use a refined **aligned specification band** (soft tinted segments or left-accented columns spatially aligned above the matching parts of the diagram) instead of repetitive bare gray horizontal lines.
-   - For key mathematical formulas or decision rules, use a clean **left-accented tinted equation strip** (soft warm-neutral fill + crisp left accent bar + concise parameter meaning) instead of a stark full-outline wireframe rectangle.
+   - Explaining clearly **how the study or system was constructed and how it works** is the primary goal — **never repeat component labels that already appear clearly inside the figure!**
+   - Use accompanying text to explain *design rationale, decoupling logic, operating parameters, or extensibility* that the schematic alone does not convey.
+   - **Large Architecture / Model / Technical Diagrams (NO Awkward 3-Column Mini-Headers Above Diagrams!)**:
+     - Do **NOT** float 3 disconnected mini-heading paragraphs in a row above a large technical diagram!
+     - Instead, choose cleanly by diagram aspect ratio:
+       - **Wide Diagram (`AR >= 1.5`)**: Place **1 crisp textbox with 2–3 concise bullet points** directly above the diagram, then let the diagram span wide underneath.
+       - **Moderate / Compact Diagram (`AR < 1.55`)**: Use a **Left–Right split** with the large diagram on one side (`~60–66%` width) and **concise bullet points positioned right beside the diagram** explaining its key mechanisms directly.
+   - For key mathematical formulas or decision rules, display the equation cleanly in a **single visibly tinted rounded-corner strip** (e.g., Soft Warm Amber `#FAF2E1` or Soft Academic Blue `#E8F1FA` with `1px` subtle border, `border-radius: 12px`, proper math typography, concise parameter meaning).
 4. **Results & Evaluation (`Image / Table > Text`)**:
    - Let **large, crisp figures and academic three-line tables** carry the slide.
-   - Accompanying text serves specifically to **interpret non-obvious findings, guide the viewer's eye, or synthesize the takeaway** in plain, idiomatic academic English (avoid awkward shorthand like *"on par with"*).
-   - Whenever placing **2+ takeaway points beside a figure** (left/right split), format them as clean, aligned **bullet points** rather than disconnected floating paragraphs.
-   - When pairing a **compact summary table with a wide multi-panel figure**, placing the **table above the figure** (numbers first, visual evidence below) often reads most clearly; regardless of top/bottom order, always keep **`>= 24px` vertical breathing room** between figure and table.
+   - Accompanying text serves specifically to **interpret non-obvious findings, guide the viewer's eye, or synthesize the takeaway** in plain, idiomatic academic English.
+   - Whenever placing **2+ takeaway points beside a figure** (left/right split), format them as clean, aligned **bullet points** (`22–24px`) rather than disconnected floating paragraphs.
+   - When pairing a **compact summary table with a wide multi-panel figure**, placing the **table above the figure** (numbers first, visual evidence below) often reads most clearly; regardless of top/bottom order, keep their vertical separation strictly in the **`20–32px` sweet-spot range** (never `< 18px` cramped and never `> 42px` empty gap!).
 5. **Limitations & Future Work**:
-   - Present as **aligned 1-to-1 pairs** (each limitation cleanly paired with its corresponding future direction, contrasting a muted neutral marker for *Limitations* with the primary accent for *Future Work*) rather than two bare, visually disconnected bullet columns.
+   - Separate the two parts cleanly using **two balanced, softly tinted rounded-corner panels** with complementary semantic tints (e.g., Warm Stone `#EFECE4` for *Limitations* + Soft Academic Blue `#E8F1FA` or Soft Mist Teal `#E6F4F4` or Soft Rose `#FCEAEA` for *Future Work*), bold `26–28px` headings, and concise **`23–25px`** bullets — zero repetitive per-row left stripes!
 6. **Conclusion (`Title and Content` layout)**:
-   - Write in **complete, calm declarative sentences** (never telegraphic fragments!) that explicitly confirm whether and how each opening objective was met, followed by a visually distinct **Broader Impact** band at the bottom summarizing why the work matters.
+   - Respect generous **symmetric left & right page margins** (`left: 80–88px`, `right <= 1192–1200px`) — never let long sentences run close to the right edge!
+   - Write **3–4 crisp, complete, natural declarative academic sentences** at generous **`24–26px`** body text in clean **open typography** (no left vertical bars, and **NEVER robotic prefixes like `"Objective 1 was achieved:"`**!).
+   - For the concluding **Broader Impact / Significance** sentence: either integrate it cleanly into the main open text block as a bold-led closing statement, OR place it in a **visibly emphasized rounded-corner panel** (e.g., Soft Academic Blue `#E8F1FA` with `#C2D7EC` border or Soft Rose `#FCEAEA` with `#EBC8C8` border, plus a bold lead-in label like `Impact:`) so its importance unmistakably stands out (NEVER a washed-out near-white box!).
 
 ---
 
@@ -46,7 +76,10 @@ Never place raw paper screenshots or uncropped letterboxed videos blindly onto a
 1. **Figures (`runner/preprocess_images.py`)**:
    - Trim excessive uniform white/near-white borders;
    - Detect and crop isolated corner sub-figure markers like `(a)`, `(b)`, `(c)`, `(d)` left over from journal layouts;
-   - Crop redundant built-in chart titles or tiny unreadable legends when replacing them with clean native HTML titles/legends;
+   - Crop redundant built-in chart titles when they merely repeat the slide title;
+   - **Mandatory Tiny Raster Legend Check & Clean Legend Integration**:
+     - Whenever a detail-rich plot or spatial map has a wide or tiny built-in raster legend (projected text `< 14px` equivalent) sitting off to the side/bottom that forces the core visual to shrink, **crop that raster legend off the figure**, expand the core figure cleanly (`52–58%` of slide width in a left-right split), and **redraw the legend in crisp native HTML (`18–20px`)**!
+     - **Clean Visual Separation & Flexible Legend Placement**: Whenever a redrawn HTML legend shares a side column with prose takeaways and/or a companion table, **ALWAYS separate the legend from adjacent text/table with `>= 22–28px` vertical clearance** and a **subtle `1px solid #DDDAD2` horizontal divider** (never let prose crowd directly into legend icons!). Place the legend wherever it looks cleanest and reads most intuitively — whether **below the table, above the takeaway text, at the top of the side panel beside the figure, or neatly separated at the bottom**!
    - Record each image's **post-crop pixel width, height, real aspect ratio (`AR = W / H`), and orientation class**.
 2. **User Videos (`runner/preprocess_videos.py`)**:
    - Detect and crop static black pillarbox/letterbox bars via `ffmpeg` so portrait or widescreen footage never displays ugly black slabs on a light slide canvas;
@@ -61,18 +94,18 @@ Let the **cropped image/video's actual geometry** + **section priority** determi
 
 | Post-Crop Media Shape | Aspect Ratio (`W / H`) | Default Composition | Layout Rules |
 |---|---|---|---|
-| **Panoramic / Wide Flat** | `AR >= 1.55` | **Top Text (or Table) / Bottom Figure** | Place concise framing text or a compact three-line table directly under the title (`x: 88..1192`), then span the figure wide underneath (`w: 900–1104px`, `h: 340–440px`) with `>= 24px` separation. Never cram a wide figure into a narrow left/right half. |
-| **Moderate Landscape** | `1.35 <= AR < 1.55` | **Adaptive** (Top-Bottom when `Text > Image` needs a full-width narrative strip; Left-Right when `Image > Text` or paired with 3–4 short points) | Verify neither column/band looks pinched or leaves >35% dead whitespace on one side. |
-| **Square / Portrait / Tall** | `AR < 1.35` | **Left–Right Split** | Put image or portrait video on one side (`w: 420–660px`, `h: 440–520px`) and well-structured text or companion table on the opposite side (`w: 420–620px`), vertically aligned to match visual gravity. Never stack a tall/portrait asset under text and leave giant blank flanks. |
+| **Panoramic / Wide Flat** | `AR >= 1.55` | **Top Text (or Table) / Bottom Figure** | Place 1 crisp bulleted textbox or a compact three-line table directly under the title (`x: 80..1192`), then span the figure wide underneath (`w: 900–1104px`, `h: 340–440px`) with **`20–32px`** separation. Never cram a wide figure into a narrow left/right half. |
+| **Moderate Landscape** | `1.35 <= AR < 1.55` | **Adaptive** (Top-Bottom with 1 clean bulleted textbox when `Text > Image`; Left-Right with diagram `60–66%` + side explanation bullets when explaining diagram parts directly) | Verify neither column/band looks pinched or leaves >35% dead whitespace on one side. |
+| **Square / Portrait / Tall** | `AR < 1.35` | **Left–Right Split** | Put image or portrait video on one side (`w: 420–680px`, `h: 450–520px`) and well-structured text or companion table on the opposite side (`w: 400–620px`), vertically aligned to match visual gravity. For detail-rich maps/plots, give the figure **`52–58%` of slide width** (cropping tiny raster legends and redrawing them cleanly in HTML with `>= 22–28px` separation + hairline divider). |
 | **Two Co-Equal Figures or Parallel Concepts** | Any paired items | **Balanced Left–Right Columns** | Align top edges, captions, and visual weights across both columns; scale denser diagrams larger than simple photos so fine text remains readable. |
-| **Dense Detail Figure (Maps / Multi-Panel Plots)** | Any | **Hero Stage (`>= 65–75%` body area)** | Maximize rendered size so fine markers and labels remain readable from the back row; replace cramped raster legends with crisp native HTML legends when helpful. |
+| **Dense Detail Figure (Maps / Multi-Panel Plots)** | Any | **Hero Stage (`>= 60–75%` body area)** | Maximize rendered size so fine markers and labels remain readable from the back row; replace cramped raster legends with crisp `18–20px` native HTML legends cleanly separated from adjacent text/tables. |
 
 ### Conceptual Workflow Diagram Rule (Zero Crude Wireframe Boxes)
 - When drawing a conceptual comparison diagram (e.g., *Current Multi-Step Practice* vs. *Proposed Single-Loop Method*), **NEVER** build it from raw black-bordered HTML `<div>` rectangles and unicode arrows!
 - Always author a **clean, refined inline `<svg>`** with:
-  - Soft subtle tinted step pills (`rx="6"`), muted neutral fills for baseline steps (`#F3F2EE`, subtle `#C8C6BE` stroke), and light accent tint (`#FDF2F2`, crisp `#C00000` stroke) for the proposed approach;
+  - Soft subtle tinted rounded step pills (`rx="10"`), muted neutral fills for baseline steps (`#EFECE4`, subtle `#C8C4BA` stroke), and light accent tint (`#FCEAEA` or `#E8F1FA`, crisp `#C00000` or `#1D4F7A` stroke) for the proposed approach;
   - Clean vector arrows with proper arrowheads (`<polygon>` or `<marker>`) centered cleanly between nodes;
-  - Generous internal padding and crisp `Aptos` labels (`>= 15px`) so `export_on_template.py` rasterizes it at 2× transparent retina resolution cleanly onto the template canvas.
+  - Generous internal padding and crisp `Aptos` labels (`>= 16px`) so `export_on_template.py` rasterizes it at 2× transparent retina resolution cleanly onto the template canvas.
 
 ---
 
@@ -82,21 +115,37 @@ Let the **cropped image/video's actual geometry** + **section priority** determi
      - **Top rule**: `thead tr:first-child th { border-top: 2px solid #1F2429; }`
      - **Header bottom rule**: `thead th { border-bottom: 1.5px solid #1F2429; }`
      - **Table bottom rule**: `tbody tr:last-child td { border-bottom: 2px solid #1F2429; }`
-   - Inner body rows may use light hairlines (`1px solid #E2E0D8`) or subtle row shading for the highlighted row; avoid heavy vertical gridlines.
-2. **Table–Figure Separation**:
-   - Always maintain at least **`22–28px`** vertical space between a figure and a stacked table (enforced by `figure_table_gap_tight` in `audit_slides.py`).
-3. **Footnote / Table Note Placement**:
-   - Either attach notes **tightly** directly below the table (`margin-top: 8px` to `12px`, `font-size: 14–15px`), OR present the note as a **clearly formatted standalone explanation block** (`>= 16px`) when it carries key experimental context. Never leave tiny footnotes floating `40px+` away from the table in empty space.
-   - Keep on-slide captions consistent with main-text tables; move minor manuscript typos or unexplained raw-figure frame counts to Speaker Notes.
+   - Inner body rows may use light hairlines (`1px solid #E2E0D8`); avoid heavy vertical gridlines.
+2. **Projector-Visible Featured Row Highlight**:
+   - Whenever highlighting the proposed method or summary row (`tr.ours` / `tr.total`), use a **clearly visible, calm soft tint** — **`#FADCDC`** (soft rose-red), **`#DCEBFB`** (soft academic blue), or **`#DFF1E6`** (soft sage) — paired with bold text so the highlighted row stands out unmistakably on a projector (never faint `#FDF5F5`!).
+3. **Table Typography**:
+   - **Wide / Full-Width Tables (≤ 5 rows)**: Use generous **`20–22px`** header and cell font sizes so every number reads crisply from the back row!
+   - **Compact Side-by-Side Tables**: Use **`17–19px`** (never under `17px`).
+4. **Table–Figure Separation (Bounded Sweet Spot)**:
+   - Keep vertical separation between a stacked table and figure strictly inside **`20–32px`** (enforced automatically by `figure_table_gap_tight` `< 18px` and `figure_table_gap_excessive` `> 42px` in `audit_slides.py`).
+5. **Footnote / Table Note Placement**:
+   - Either attach notes **tightly** directly below the table (`margin-top: 8px` to `12px`, `font-size: 14–16px`), OR present the note as a **clearly formatted standalone explanation block** (`>= 17px`) when it carries key experimental context. Never leave tiny footnotes floating `40px+` away from the table in empty space.
+   - Keep on-slide captions consistent with main-text tables; move minor manuscript typos or unexplained secondary footer counts to Speaker Notes.
 
 ---
 
-## 6. Typography & Visual Restraint
+## 6. Confident Projection Typography & Symmetric Margins
+- **Symmetric Page Safe Zone**: Keep all foreground content cleanly inside `x: 80..1200` (giving `>= 80px` breathing room on BOTH left and right edges, enforced by `right_safe_zone` in `audit_slides.py`) and `y: 38..650`.
 - **Font Resolution Order**:
   1. If `user_taste_context.md` / `user_taste_profile.json` specifies `preferred_fonts` with `override_template_font: true` (e.g., **`Aptos`**), use that font consistently for all titles, body text, SVGs, and tables (`font-family: 'Aptos', 'Calibri', 'Segoe UI', Arial, sans-serif;`).
   2. Otherwise, use the template's official title/body font from `design_plan.md`.
-- **Readability Floors**: Slide title `34–40px` (single color, zero two-tone gimmicks, zero uppercase eyebrow kickers), body `20–24px` (strictly `>= 18px`), tables `16–18px`, tight footnotes `>= 14px`.
-- **Zero AI Clutter**: No oversized advertising KPI billboards (`56–72px` shouty numbers), no rounded-box card walls, no decorative pills/badges, no heavy dark slabs on light templates.
+- **Projection Size Ladder (Never Timid or Undersized!)**:
+  - **Slide Title**: `38–42px` bold (single color, zero two-tone gimmicks, zero uppercase eyebrow kickers).
+  - **Subheadings / Column Headers** (*Objectives*, *Limitations*, *Future Work*, section headings): **`26–30px` bold**.
+  - **Body Text (Figure-Paired Slides)**: **`22–26px`** (strict floor `>= 21px`).
+  - **Body Text (Text-Led Slides: Goal & Objectives, Limitations & Future Work, Conclusion)**: **`24–28px`** — keep phrasing tight so large type fits effortlessly within symmetric margins!
+  - **Tables**: **`20–22px`** for full-width/spacious tables; **`17–19px`** for compact side-by-side tables.
+  - **Legends & Captions**: **`18–20px`** for redrawn HTML figure legends; **`14–16px`** for tight table/photo notes.
+- **Generous Paragraph Spacing & Horizontal Text–Media Gutter**:
+  - Bullet-to-bullet spacing (`li` margin-bottom): **`18–22px`** (strictly `>= 16px`) with comfortable `line-height: 1.38–1.44`.
+  - Stacked section/paragraph-group spacing: **`24–28px`** vertical gap; subheading-to-body spacing: **`8–10px`**.
+  - Horizontal gutter between side-by-side text and images/SVGs: **`>= 28–32px`** clear air (enforced automatically by `text_image_gutter_tight` & `text_image_overlap` so images never occlude text in PowerPoint).
+- **Zero AI Clutter**: No oversized advertising KPI billboards (`56–72px` shouty numbers), no repetitive sharp left-vertical-stripe containers on every slide, no mixed boxed/unboxed peer rows, no 4–6 small card grids, no decorative pills/badges, no heavy dark slabs on light templates.
 
 ---
 
@@ -111,22 +160,26 @@ Execute Stage 2 strictly **one module at a time**:
    python runner/audit_slides.py <outputs_dir> --slides <start>-<end> --preferred-font "<font>" --out-dir <audit_dir>
    ```
    Hard metrics enforced automatically:
-   - `footer_safe_zone` (text, tables, images, and videos clear template footer safe zone)
+   - `footer_safe_zone` & `right_safe_zone` (symmetric left/right margins `<= 1205px`, clear template footer)
    - `text_overlap_collision` (zero overlapping text)
-   - `figure_table_overlap` / `figure_table_gap_tight` (`>= 18px` vertical breathing room between stacked figures and tables)
-   - `video_asset_missing` / `video_poster_missing` (verified video and poster files)
+   - `text_image_overlap` & `text_image_gutter_tight` (zero text occluded by adjacent images; `>= 22px` horizontal gutter)
+   - `container_text_tight` (flags text inside rounded/tinted containers that lacks sufficient right/bottom safety padding for PowerPoint rendering)
+   - `figure_table_overlap`, `figure_table_gap_tight` (`< 18px`), & `figure_table_gap_excessive` (`> 42px`)
+   - `table_font_small` (flags wide spacious tables with undersized `< 18.5px` text)
+   - `video_asset_missing` / `video_poster_missing`
    - `excessive_whitespace` & `dead_half_void`
-   - `table_missing_top_rule` / `table_missing_header_rule` / `table_missing_bottom_rule` (enforces three-line tables)
+   - `table_missing_top_rule` / `table_missing_header_rule` / `table_missing_bottom_rule`
    - `table_footnote_detached`
-   - `min_font_size` & `font_preference_mismatch`
+   - `min_font_size` (`>= 20px` floor) & `font_preference_mismatch`
    - `speaker_notes_missing` & `speaker_notes_meta_style`
 3. **Visual Critic Inspection (Look at the Rendered PNGs!)**:
-   Inspect every rendered slide image in the module against this 7-point checklist:
-   - [ ] **Visual Craft & Hierarchy**: Do conceptual diagrams use clean `<svg>` (no crude HTML box chains)? Are equations, model strips, Background/Gap blocks, Limitations/Future pairs, and Conclusion visually refined rather than plain gray lines or wireframe boxes?
-   - [ ] **Whitespace, Balance & Separation**: Any dead void? Is stacked figure-to-table spacing `>= 24px`? Are figure/video sizes maximized for projection?
-   - [ ] **Cropping & Media Cleanliness**: Are white borders, `(a)/(b)` labels, redundant chart titles, and black video pillarboxes cleanly gone?
-   - [ ] **Non-Redundant Methods & Clean English**: Does text on Methods slides add real explanation beyond diagram labels? Are multi-point takeaways beside figures formatted as aligned bullets in natural academic English?
-   - [ ] **Goal → Objectives & Declarative Conclusion**: Is there an explicit overarching Goal above Objectives? Is Conclusion written in complete declarative sentences addressing objective completion + broader impact?
-   - [ ] **Tables & Notes**: Does every table visibly show top + header + bottom rules, with notes tightly attached and internally consistent?
-   - [ ] **Template & Taste Integrity**: Clean single-color title, preferred font applied, `Conclusion` on `Title and Content`, verbatim spoken transcript in `memslides-speaker-notes`.
+   Inspect every rendered slide image in the module against this 8-point checklist:
+   - [ ] **Human-Crafted Restraint, Container Consistency & Palette Variety**: Zero repetitive left vertical stripes; all sibling peers in a row/stack share the same container treatment (either all open typography OR all matching softly tinted rounded panels with consistent `1px` borders — never 2 unboxed + 1 boxed); aligned text left edges across stacked blocks; generous inner padding so zero text touches or overflows panel borders in PowerPoint; soft rounded panels use visibly distinct projector-calibrated tints from the 7-palette system (at most 2 tints/slide).
+   - [ ] **Symmetric Margins, Generous Rhythm & Confident Typography**: Equal breathing room on left and right (`<= 1200px`), `18–22px` bullet spacing, `24–28px` paragraph-group gaps, bold `26–30px` subheadings, `22–28px` body, `20–22px` wide tables with clear `#FADCDC` / `#DCEBFB` highlight row.
+   - [ ] **Large Diagrams Explained Cleanly**: No awkward 3-column mini-header rows floating over a large diagram — use either 1 clean bulleted textbox above or side-by-side bullet annotations beside the diagram!
+   - [ ] **Detail-Rich Figures, Clear Gutters & Cleanly Separated Legends**: Zero text occluded by adjacent images (`>= 28–32px` horizontal gutter in left–right splits); tiny baked-in raster legends cropped & redrawn at `18–20px` separated from adjacent text/table by `>= 22–28px` + hairline divider!
+   - [ ] **Balanced Separation & Whitespace**: Stacked table-to-figure spacing comfortably inside `20–32px`; zero dead void.
+   - [ ] **Non-Redundant Methods & Clean English**: Methods text adds genuine explanation beyond diagram labels; multi-point takeaways beside figures use aligned bullets in natural academic English.
+   - [ ] **Goal → Objectives & Natural Conclusion**: Explicit overarching Goal above prominent Objectives; Conclusion written in natural complete declarative sentences (zero `"Objective X was achieved:"`) at generous `24–26px` type with visibly emphasized closing impact.
+   - [ ] **Tables, Media & Template Integrity**: Three-line tables intact, cropped video posters clean with zero black bars, preferred font applied, `Conclusion` on `Title and Content`, verbatim spoken transcript in `memslides-speaker-notes`.
 4. **Fix & Re-Audit Before Advancing**: If ANY automated error or visual issue is found, revise the slide(s) and re-run `audit_slides.py` until the module passes cleanly (up to 2 repair rounds per module), **then** move on to the next module.

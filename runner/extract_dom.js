@@ -49,6 +49,7 @@
   function extractMixed(el) {
     var runs = [];
     var skipped = [];
+    var inlineNodes = [];
     var hasDirectInline = false;
     var kids = el.childNodes;
     for (var i = 0; i < kids.length; i++) {
@@ -61,6 +62,7 @@
           continue;
         }
         hasDirectInline = true;
+        inlineNodes.push(n);
         runs.push({ t: n.nodeValue.replace(/\s+/g, " "), s: pick(getComputedStyle(el)) });
       } else if (n.nodeType === 1) {
         if (n.tagName === "BR") {
@@ -83,6 +85,7 @@
           }
           if (sub.runs && sub.runs.length) {
             hasDirectInline = true;
+            inlineNodes.push(n);
             for (var j = 0; j < sub.runs.length; j++) runs.push(sub.runs[j]);
           }
           continue;
@@ -90,6 +93,7 @@
         var txt = n.textContent.replace(/\s+/g, " ");
         if (txt.trim() === "") continue;
         hasDirectInline = true;
+        inlineNodes.push(n);
         runs.push({
           t: txt,
           s: pick(ncs),
@@ -98,9 +102,35 @@
         });
       }
     }
+    var textBox = null;
+    if (hasDirectInline && skipped.length > 0 && inlineNodes.length > 0) {
+      var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+      for (var rIdx = 0; rIdx < inlineNodes.length; rIdx++) {
+        var rng = document.createRange();
+        rng.selectNodeContents(inlineNodes[rIdx]);
+        var rects = rng.getClientRects();
+        for (var k = 0; k < rects.length; k++) {
+          var rc = rects[k];
+          if (rc.width <= 0 && rc.height <= 0) continue;
+          if (rc.left < minX) minX = rc.left;
+          if (rc.top < minY) minY = rc.top;
+          if (rc.right > maxX) maxX = rc.right;
+          if (rc.bottom > maxY) maxY = rc.bottom;
+        }
+      }
+      if (maxX > minX && maxY > minY) {
+        textBox = {
+          x: +minX.toFixed(2),
+          y: +minY.toFixed(2),
+          w: +(maxX - minX).toFixed(2),
+          h: +(maxY - minY).toFixed(2)
+        };
+      }
+    }
     return {
       runs: hasDirectInline && runs.length ? runs : null,
-      skipped: skipped
+      skipped: skipped,
+      textBox: textBox
     };
   }
 
@@ -214,9 +244,12 @@
       node.objectFit = cs.objectFit || "contain";
     }
 
-    var mixed = el.tagName === "IMG" ? { runs: null, skipped: [] } : extractMixed(el);
+    var mixed = el.tagName === "IMG" ? { runs: null, skipped: [], textBox: null } : extractMixed(el);
     var runs = mixed.runs;
-    if (runs) node.runs = runs;
+    if (runs) {
+      node.runs = runs;
+      if (mixed.textBox) node.textBox = mixed.textBox;
+    }
     if (el.tagName === "LI") {
       var p = el.parentElement;
       var hasExplicitMarker = false;

@@ -425,6 +425,28 @@ def test_audit_slides_catches_tight_figure_table_gap_and_missing_video(tmp_path:
     assert "video_asset_missing" in codes
     assert "footer_safe_zone" in codes
 
+    # Also verify excessive figure-table gap (>42px) and small font on a wide spacious table
+    wide_data = {
+        "pptxLayout": "Title and Content",
+        "speakerNotes": "Here are the results from our evaluation.",
+        "nodes": [
+            {
+                "kind": "table",
+                "box": {"x": 88, "y": 130, "w": 1000, "h": 120},
+                "tableStyle": {},
+                "cols": [{"w": 500, "text": "A", "s": {"fontSize": "16px", "borderTopWidth": "2px", "borderTopStyle": "solid", "borderTopColor": "rgb(0,0,0)", "borderBottomWidth": "1.5px", "borderBottomStyle": "solid", "borderBottomColor": "rgb(0,0,0)", "fontFamily": "Aptos"}}],
+                "rows": [{"h": 40, "cells": [{"text": "1", "s": {"fontSize": "16px", "borderBottomWidth": "2px", "borderBottomStyle": "solid", "borderBottomColor": "rgb(0,0,0)"}}]}],
+            },
+            {"kind": "node", "tag": "img", "box": {"x": 88, "y": 310, "w": 1000, "h": 280}, "s": {}},
+            {"kind": "node", "tag": "div", "box": {"x": 80, "y": 600, "w": 1160, "h": 32}, "s": {"fontSize": "22px", "fontFamily": "Aptos"}, "runs": [{"t": "Text crowding right margin", "s": {"fontSize": "22px"}}]},
+        ],
+    }
+    rep2 = aud.audit_single_slide(slide_path, wide_data, preferred_font="Aptos")
+    codes2 = {i["code"] for i in rep2["issues"]}
+    assert "figure_table_gap_excessive" in codes2
+    assert "table_font_small" in codes2
+    assert "right_safe_zone" in codes2
+
 
 
 

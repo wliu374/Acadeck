@@ -192,26 +192,52 @@ def dump_dom(html_path: Path, tmp_dir: Path) -> dict:
     return json.loads(m.group(1))
 
 
-def add_text(slide, node: dict):
-    s, b = node["s"], node["box"]
-    pl, pr = num(s["paddingLeft"]), num(s["paddingRight"])
-    pt_, pb = num(s["paddingTop"]), num(s["paddingBottom"])
-    left, top = b["x"] + pl, b["y"] + pt_
-    width = max(b["w"] - pl - pr, 4)
-    height = max(b["h"] - pt_ - pb, 4)
+def add_text(slide, node: dict, media_boxes: list[dict] | None = None, container_boxes: list[dict] | None = None):
+    s = node["s"]
+    tb_box = node.get("textBox")
+    if tb_box:
+        left, top = tb_box["x"], tb_box["y"]
+        width = max(tb_box["w"], 4)
+        height = max(tb_box["h"], 4)
+    else:
+        b = node["box"]
+        pl, pr = num(s["paddingLeft"]), num(s["paddingRight"])
+        pt_, pb = num(s["paddingTop"]), num(s["paddingBottom"])
+        left, top = b["x"] + pl, b["y"] + pt_
+        width = max(b["w"] - pl - pr, 4)
+        height = max(b["h"] - pt_ - pb, 4)
 
     # Prefix bullet/number cleanly for <li> nodes
     prefix = ""
     if node.get("listType") == "ul":
-        prefix = "•  "
+        prefix = "• "
     elif node.get("listType") == "ol":
-        prefix = f"{node.get('listIndex', 1)}.  "
+        prefix = f"{node.get('listIndex', 1)}. "
 
-    # Extra horizontal buffer accounts for slight PowerPoint vs. Chromium font metric differences
-    # so auto-width headings and tight bullets do not orphan-wrap in PowerPoint.
-    extra_w = max(18.0, width * 0.05) + (18.0 if prefix else 0.0)
-    box_left = left - (16.0 if prefix else 0.0)
-    max_w = max(12.0, 1260.0 - box_left)
+    # Bounded horizontal buffer accounts for slight PowerPoint vs. Chromium font metric differences
+    # without eroding the right-hand slide margin (x <= 1208px), intruding into an adjacent right-hand
+    # figure/SVG/video, or crossing an enclosing tinted/bordered container's inner right boundary.
+    prefix_shift = 18.0 if prefix else 0.0
+    extra_w = min(72.0, max(24.0, width * 0.10)) + prefix_shift
+    box_left = left - prefix_shift
+    max_right = 1208.0
+    nb = node["box"]
+    if container_boxes:
+        for cb in container_boxes:
+            if (
+                cb["x"] <= nb["x"] + 2
+                and cb["y"] <= nb["y"] + 2
+                and nb["x"] + nb["w"] <= cb["x"] + cb["w"] + 2
+                and nb["y"] + nb["h"] <= cb["y"] + cb["h"] + 2
+                and not (abs(cb["x"] - nb["x"]) < 1 and abs(cb["w"] - nb["w"]) < 1)
+            ):
+                max_right = min(max_right, cb["x"] + cb["w"] - 8.0)
+    if media_boxes:
+        for mb in media_boxes:
+            vert_overlap = min(top + height, mb["y"] + mb["h"]) - max(top, mb["y"])
+            if vert_overlap > 4 and mb["x"] >= left + width - 6:
+                max_right = min(max_right, mb["x"] - 12.0)
+    max_w = max(width, max(12.0, max_right - box_left))
     box_w = min(width + extra_w, max_w)
     tb = slide.shapes.add_textbox(px(box_left), px(top - 2), px(box_w), px(height + 8))
     tf = tb.text_frame
@@ -661,6 +687,24 @@ def build(html_dir: Path, template_pptx: Path, out_pptx: Path, report_json: Path
             is_cover_or_close = lay_name in ("Title Slide", "Closing and Contact Info", "Section Slide")
             strip_content_placeholders(slide, keep_slide_number=not is_cover_or_close)
 
+            # Pre-scan media boxes and tinted/bordered container boxes so add_text never overflows
+            # into adjacent images or across enclosing rounded panel boundaries in PowerPoint.
+            media_boxes = [
+                n["box"] for n in data["nodes"]
+                if (n["kind"] in ("svg", "video") or n.get("tag") == "img") and n.get("box")
+            ]
+            container_boxes = []
+            for n in data["nodes"]:
+                if n.get("kind") != "node" or not n.get("box"):
+                    continue
+                nb, ns = n["box"], n.get("s") or {}
+                if nb["w"] >= 1240 and nb["h"] >= 680:
+                    continue
+                if nb["w"] < 60 or nb["h"] < 30:
+                    continue
+                if color(ns.get("backgroundColor")) is not None:
+                    container_boxes.append(nb)
+
             n_text = n_rect = n_pic = n_svg = n_tab = n_vid = 0
             for node in data["nodes"]:
                 if node["kind"] == "table":
@@ -685,7 +729,7 @@ def build(html_dir: Path, template_pptx: Path, out_pptx: Path, report_json: Path
                 emit_box(slide, node)
                 n_rect += len(slide.shapes._spTree) - before
                 if node.get("runs"):
-                    add_text(slide, node)
+                    add_text(slide, node, media_boxes=media_boxes, container_boxes=container_boxes)
                     n_text += 1
 
             notes = (data.get("speakerNotes") or "").strip()

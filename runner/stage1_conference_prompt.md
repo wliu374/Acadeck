@@ -17,6 +17,7 @@ Stage 1 owns **narrative logic, clarity of expression, and materials**; Stage 1.
    - Do **NOT** follow a mechanical boilerplate slide recipe. Read the paper carefully, grasp its central thesis, motivation, method, and evidence, and organize modules organically for a live conference audience.
    - **Never mix advantages, limitations, and elaborations into one flat bullet list.** On Background / Motivation slides, clearly structure the narrative into distinct semantic blocks — e.g., **Advantages / Context**, **Current Limitations**, and **Research Gap** — so the audience immediately sees *why* existing approaches fall short.
    - **Anchor Objectives with an Overarching Goal**: Never present bare numbered objectives in isolation. State one crisp **Overall Goal** first, then present the 2–4 numbered **Objectives** explicitly as the concrete steps designed to achieve that goal.
+   - **Keep text-led slides concise and direct**: Phrase Goal, Objectives, Limitations, Future Work, and Conclusion concisely so Stage 2 can render them at generous, projection-ready font sizes (`24–28px`) without crowding.
    - **Avoid fragmenting one closely related idea across 2–3 sparse slides.** Merge closely related background/context points into cohesive slides and prune tangential details into the spoken transcript.
    - **Scale deck length naturally to source depth**: A full research manuscript typically warrants ~16–23 slides (12–15 min); a concise 1-page conference abstract warrants a tight, focused **8–12 slide** deck (zero filler or fabricated results!).
 
@@ -27,7 +28,7 @@ Stage 1 owns **narrative logic, clarity of expression, and materials**; Stage 1.
      - When an architecture or software diagram is already clearly labeled, use concise text to explain **what the diagram alone does not say** (design rationale, why pipelines are decoupled, key quantitative parameters, operating constraints, or future extensibility) — or keep text to a single sharp framing line so the figure can be enlarged.
      - On experimental / field-test setup slides, provide concrete, specific context (when/where the test ran, physical measurement setup, and exact evaluation metrics).
    - **Results & Evaluation (`Image / Table > Text`)**: Let large figures and clean academic three-line tables lead. Add concise, structured takeaways (prefer clean bullet points when stating 2+ insights beside a figure) specifically to interpret non-obvious visuals or highlight key findings; omit redundant text when a visual is already self-explanatory.
-   - **Limitations & Future Work**: Structure as directly paired limitation → next-step relationships rather than disconnected bullet dumps.
+   - **Limitations & Future Work**: Structure clearly as concise, directly paired limitations and future directions rather than disconnected text dumps.
 
 3. **Smart Asset Binding (Figures, Tables & User-Supplied Videos)**:
    - Inspect all figures, tables, AND `converted/user_media_manifest.json`.
@@ -37,9 +38,9 @@ Stage 1 owns **narrative logic, clarity of expression, and materials**; Stage 1.
    - Give dense detail-rich figures ample stage space rather than crowding unrelated major figures together.
 
 4. **Plain, Idiomatic Academic English & Clean Evidence Hygiene**:
-   - Write clear, natural, standard academic English. Avoid awkward or cramped shorthand (e.g., avoid phrases like *"on par with"* or cryptic telegraphic fragments); prefer direct phrasing such as *"Comparable F1 to [Baseline] at nearly 8× faster inference."*
+   - Write clear, natural, standard academic English. Avoid awkward colloquialisms, cramped shorthand, or cryptic telegraphic fragments; prefer direct, plain comparisons (e.g., *"Comparable accuracy to [Baseline] at substantially lower compute cost"*).
    - Every number comes strictly from the source manuscript (zero fabrication).
-   - Do **NOT** blindly copy unexplained or conflicting secondary numbers baked into raw figure footers (such as raw full-flight frame counts that differ from evaluated table counts) or manuscript typos onto the slide face; keep on-slide captions clean and internally consistent, and explain minor manuscript discrepancies transparently in Speaker Notes (and flag them in your final Stage 1 summary for the author).
+   - Do **NOT** blindly copy unexplained or conflicting secondary numbers baked into raw figure footers or manuscript typos onto the slide face; keep on-slide captions clean and internally consistent, and explain minor manuscript discrepancies transparently in Speaker Notes (and flag them in your final Stage 1 summary for the author).
    - Avoid ad-style giant KPI hero callouts; express results calmly via clean tables and clear prose.
    - Use at most **1** conceptual diagram (`<!-- visual-need: ... -->`) across the whole deck when source figures exist; prefer real manuscript figures, photos, and user-supplied videos. **However, if the source document has zero extracted figures (e.g., a text-only conference abstract)**, specify clean conceptual schematics (such as experimental/treatment layout) and quantitative `<svg>` charts (`<!-- visual-need: ... -->`) plotting ONLY the verified source numbers so Results and Methods remain genuinely visual and projection-ready.
 
@@ -47,9 +48,10 @@ Stage 1 owns **narrative logic, clarity of expression, and materials**; Stage 1.
    - End EVERY slide with `> Speaker Notes: ...` written as a **natural, first-person word-for-word spoken script** that the presenter can literally read aloud on stage (~80–120 spoken words per content slide, smooth transitions between slides).
    - NEVER write meta-instructions like *"Explain to the audience..."* or *"Walk through the figure..."*.
 
-6. **Declarative, Objective-Closing Conclusion & Clean Ending**:
+6. **Natural Declarative Conclusion & Clean Ending**:
    - Place **`Conclusion`** on a standard content slide (`Title and Content` layout).
-   - Write the Conclusion in **complete, calm declarative sentences** (never telegraphic fragments!). Explicitly state **(a) whether and how each opening objective was accomplished** with key quantitative evidence, and **(b) a clear Broader Impact statement** articulating the study's significance for the field.
+   - Write the Conclusion as **3–4 crisp, complete, natural declarative academic sentences** summarizing what the study accomplished (organically closing the opening goals with key quantitative evidence) and concluding with the **broader impact / significance** for the field.
+   - **NEVER use robotic checklist prefixes** such as *"Objective 1 was achieved:"*, *"Objective 2 was completed:"*, or *"Goal met:"* — write naturally, as an experienced researcher closes a live talk.
    - Follow with a simple **`Thank You / Questions?`** slide (`Closing and Contact Info` layout).
 
 ## Output Format

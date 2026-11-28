@@ -184,7 +184,7 @@ def audit_single_slide(
     *,
     preferred_font: str | None = None,
     min_coverage: float = 0.24,
-    min_body_px: float = 18.0,
+    min_body_px: float = 20.0,
 ) -> dict[str, Any]:
     issues: list[dict[str, Any]] = []
     layout = data.get("pptxLayout") or "Title and Content"
@@ -195,10 +195,16 @@ def audit_single_slide(
     text_boxes: list[tuple[str, dict[str, Any], float]] = []
     tables: list[dict[str, Any]] = []
     media_boxes: list[dict[str, Any]] = []
+    container_boxes: list[dict[str, Any]] = []
     fonts_seen: set[str] = set()
     html_dir = slide_path.parent
 
     for n in nodes:
+        if n.get("kind") == "node" and n.get("box"):
+            cb, cs = n["box"], n.get("s") or {}
+            if 60 <= cb.get("w", 0) < 1240 and 30 <= cb.get("h", 0) < 680:
+                if color(cs.get("backgroundColor")) is not None:
+                    container_boxes.append(cb)
         if n.get("kind") == "video":
             b = n.get("box") or {}
             media_boxes.append(b)
@@ -271,6 +277,20 @@ def audit_single_slide(
                 ff = (c.get("s") or {}).get("fontFamily", "")
                 if ff:
                     fonts_seen.add(ff)
+            # Wide spacious tables (<= 5 data rows, width >= 760px) should use >= 18.5px for conference legibility
+            if b.get("w", 0) >= 760 and 0 < len(rows) <= 5:
+                cell_sizes = [
+                    num((cell.get("s") or {}).get("fontSize"))
+                    for r in rows
+                    for cell in (r.get("cells") or [])
+                    if num((cell.get("s") or {}).get("fontSize")) > 0
+                ]
+                if cell_sizes and min(cell_sizes) < 18.5:
+                    issues.append({
+                        "severity": "warning",
+                        "code": "table_font_small",
+                        "message": f"Spacious wide table ({b.get('w', 0):.0f}px, {len(rows)} rows) uses small cell font ({min(cell_sizes):.1f}px < 18.5px). Increase to 20-22px for conference projection.",
+                    })
             continue
 
         if n.get("kind") != "node" or not n.get("runs"):
@@ -292,6 +312,12 @@ def audit_single_slide(
                 "severity": "error",
                 "code": "footer_safe_zone",
                 "message": f"Text bottom ({b['y']+b['h']:.0f}px) crosses safe zone ({safe_bottom:.0f}px): '{txt[:40]}'",
+            })
+        if not is_special and b["x"] + b["w"] > 1206.0:
+            issues.append({
+                "severity": "warning",
+                "code": "right_safe_zone",
+                "message": f"Text right edge ({b['x']+b['w']:.0f}px > 1206px) crowds the right margin: '{txt[:40]}'. Keep symmetric margins (<= 1200px).",
             })
 
         # Flag undersized body text (allow 13-16px captions/footnotes below tables or figures)
@@ -320,6 +346,50 @@ def audit_single_slide(
                         "message": f"Text overlap ({iw:.0f}x{ih:.0f}px): '{t1[:28]}' vs '{t2[:28]}'",
                     })
 
+    # Text vs. media overlap & horizontal gutter check (prevents PowerPoint text occlusion by adjacent images)
+    for txt, tb, _ in text_boxes:
+        for mb in media_boxes:
+            ix1, iy1 = max(tb["x"], mb["x"]), max(tb["y"], mb["y"])
+            ix2, iy2 = min(tb["x"] + tb["w"], mb["x"] + mb["w"]), min(tb["y"] + tb["h"], mb["y"] + mb["h"])
+            iw, ih = ix2 - ix1, iy2 - iy1
+            if iw >= 8 and ih >= 8:
+                issues.append({
+                    "severity": "error",
+                    "code": "text_image_overlap",
+                    "message": f"Text overlaps adjacent media ({iw:.0f}x{ih:.0f}px): '{txt[:36]}'",
+                })
+            elif ih >= 12:
+                # Side-by-side horizontally: check horizontal clearance
+                if tb["x"] + tb["w"] <= mb["x"] + 2:
+                    hgap = mb["x"] - (tb["x"] + tb["w"])
+                    if 0 <= hgap < 20.0:
+                        issues.append({
+                            "severity": "warning",
+                            "code": "text_image_gutter_tight",
+                            "message": f"Side-by-side text-to-image horizontal gutter too tight ({hgap:.0f}px < 20px): '{txt[:36]}'. Leave >= 28px clear air.",
+                        })
+
+    # Container internal safety margin check (prevents PowerPoint Aptos font-metric overflow out of rounded panels)
+    for cb in container_boxes:
+        inner_texts = [
+            (txt, tb) for txt, tb, _ in text_boxes
+            if cb["x"] <= tb["x"] + 2
+            and cb["y"] <= tb["y"] + 2
+            and tb["x"] + tb["w"] <= cb["x"] + cb["w"] + 2
+            and tb["y"] + tb["h"] <= cb["y"] + cb["h"] + 2
+            and not (abs(cb["x"] - tb["x"]) < 1 and abs(cb["w"] - tb["w"]) < 1)
+        ]
+        if inner_texts:
+            max_bot = max(tb["y"] + tb["h"] for _, tb in inner_texts)
+            bot_pad = (cb["y"] + cb["h"]) - max_bot
+            if bot_pad < 14.0:
+                sample_t = inner_texts[-1][0]
+                issues.append({
+                    "severity": "warning",
+                    "code": "container_text_tight",
+                    "message": f"Text inside tinted panel sits tight against bottom border ({bot_pad:.0f}px < 14px): '{sample_t[:36]}'. Increase bottom padding/height to >= 20px for PowerPoint safety.",
+                })
+
     # Detached table footnote check & figure-table vertical breathing room check
     for tbl in tables:
         tb = tbl["box"]
@@ -343,7 +413,13 @@ def audit_single_slide(
                     issues.append({
                         "severity": "warning",
                         "code": "figure_table_gap_tight",
-                        "message": f"Figure and table are stacked tightly ({gap:.0f}px gap < 18px). Increase vertical separation to 22-28px for breathing room.",
+                        "message": f"Figure and table are stacked tightly ({gap:.0f}px gap < 18px). Aim for the 20-32px sweet spot.",
+                    })
+                elif gap > 42.0:
+                    issues.append({
+                        "severity": "warning",
+                        "code": "figure_table_gap_excessive",
+                        "message": f"Excessive vertical void ({gap:.0f}px > 42px) between stacked figure and table. Enlarge the figure/table or tighten spacing into 20-32px.",
                     })
         for txt, b, fs in text_boxes:
             if b["y"] >= tbl_bottom and fs <= 16.5:
