@@ -20,7 +20,7 @@ Do NOT apply one uniform layout or text-to-image ratio across the whole deck. Ad
 
 ### Visual Container Discipline & Projector-Calibrated Soft-Tint Palette
 - **Avoid Repetitive Left Vertical Accent Bars**: NEVER stamp sharp colored left vertical stripes (`border-left: 4px solid ...`) across multiple slides, parallel columns, Limitations/Next Steps rows, or Conclusion points. Overusing left vertical stripes immediately looks mechanical and "AI-generated".
-- **Open Typography as Default**: Most content slides look cleanest with **unboxed open typography** — confident bold subheadings (`26–30px`), generous body type (`22–28px`), crisp alignment, symmetric margins (`left >= 80–88px`, `right <= 1192–1200px`), and calm whitespace.
+- **Open Typography vs. Equal-Width Rounded Panels**: Use **unboxed open typography** for single-column narrative slides and figure-paired prose — confident bold subheadings (`26–30px`), generous body type (`22–28px`), crisp alignment, symmetric margins (`left >= 80–88px`, `right <= 1192–1200px`), and calm whitespace. Whenever a slide presents **2 parallel or contrasting groups side-by-side** (e.g., *Context vs. Current Limitations*, *Ground Sampling vs. UAV Imaging*, *Ground vs. Aerial*, *Limitations vs. Future Work*), **default to two strictly equal-width (`50% / 50%`) softly tinted rounded-corner panels** with complementary tints from the 7-palette system so both groups read cleanly and symmetrically at a glance.
 - **Soft Rounded-Corner Color Panels (`border-radius: 10–14px`) & Parallel-Peer Consistency**:
   - **Sibling Peer Consistency (Mandatory)**: Parallel peer items in the same row or stack (whether 2, 3, or more columns/blocks) MUST share the **same container treatment** — **NEVER mix unboxed peers with a single boxed peer** (e.g., never leave 2 columns bare and wrap only the 3rd column in a rectangle, or wrap only 1 item in a 3-item vertical list). Depending on slide density and visual weight, choose ONE consistent treatment for all peers:
     - **All Open Typography**: Confident bold subheadings, generous body type, crisp alignment, optional ultra-light hairline dividers; highlight the focal peer with bold accent color rather than a lone box.
@@ -121,8 +121,8 @@ Let the **cropped image/video's actual geometry** + **section priority** determi
 2. **Projector-Visible Featured Row Highlight**:
    - Whenever highlighting the proposed method or summary row (`tr.ours` / `tr.total`), use a **clearly visible, calm soft tint** — **`#FADCDC`** (soft rose-red), **`#DCEBFB`** (soft academic blue), or **`#DFF1E6`** (soft sage) — paired with bold text so the highlighted row stands out unmistakably on a projector (never faint `#FDF5F5`!).
 3. **Table Typography & PowerPoint Column Headroom**:
-   - **Wide / Full-Width Tables (≤ 5 rows)**: Use generous **`20–22px`** header and cell font sizes so every number reads crisply from the back row!
-   - **Compact Side-by-Side Tables**: Use **`17–19px`** (never under `17px`), give short label columns (e.g., `Test`, `Overall`) enough width so single words do not break mid-word in PowerPoint, and leave a comfortable vertical buffer below the table before any footnote or bullet text (checked by `table_text_overlap`).
+   - **Wide / Full-Width Tables (≤ 5 rows)**: Use generous **`22–25px`** header and cell font sizes so every number reads effortlessly from the back row!
+   - **Compact Side-by-Side Tables**: Use **`18–20px`** (never under `17px`), give short label columns (e.g., `Test`, `Overall`) enough width so single words do not break mid-word in PowerPoint, and leave a comfortable vertical buffer below the table before any footnote or bullet text (checked by `table_text_overlap`).
 4. **Table–Figure Separation (Bounded Sweet Spot)**:
    - Keep vertical separation between a stacked table and figure strictly inside **`20–32px`** (enforced automatically by `figure_table_gap_tight` `< 18px` and `figure_table_gap_excessive` `> 42px` in `audit_slides.py`).
 5. **Footnote / Table Note Placement**:
@@ -141,7 +141,7 @@ Let the **cropped image/video's actual geometry** + **section priority** determi
   - **Subheadings / Column Headers** (*Objectives*, *Limitations*, *Future Work*, section headings): **`26–30px` bold**.
   - **Body Text (Figure-Paired Slides)**: **`22–26px`** (strict floor `>= 21px`).
   - **Body Text (Text-Led Slides: Goal & Objectives, Limitations & Future Work, Conclusion)**: **`24–28px`** — keep phrasing tight so large type fits effortlessly within symmetric margins!
-  - **Tables**: **`20–22px`** for full-width/spacious tables; **`17–19px`** for compact side-by-side tables.
+  - **Tables**: **`22–25px`** for full-width/spacious tables (≤ 5 rows); **`18–20px`** for compact side-by-side tables.
   - **Legends & Captions**: **`18–20px`** for redrawn HTML figure legends; **`14–16px`** for tight table/photo notes.
 - **Generous Paragraph Spacing & Horizontal Text–Media Gutter**:
   - Bullet-to-bullet spacing (`li` margin-bottom): **`18–22px`** (strictly `>= 16px`) with comfortable `line-height: 1.38–1.44`.
@@ -167,7 +167,7 @@ Execute Stage 2 strictly **one module at a time**:
    - `text_image_overlap` & `text_image_gutter_tight` (zero text occluded by adjacent images; `>= 22px` horizontal gutter)
    - `container_text_tight` (flags text inside rounded/tinted containers that lacks sufficient right/bottom safety padding for PowerPoint rendering)
    - `figure_table_overlap`, `table_text_overlap`, `figure_table_gap_tight` (`< 18px`), & `figure_table_gap_excessive` (`> 42px`)
-   - `table_font_small` (flags wide spacious tables with undersized `< 18.5px` text)
+   - `table_font_small` (flags wide spacious tables with undersized `< 20.5px` text)
    - `video_asset_missing` / `video_poster_missing`
    - `excessive_whitespace` & `dead_half_void`
    - `table_missing_top_rule` / `table_missing_header_rule` / `table_missing_bottom_rule`

@@ -290,7 +290,7 @@ def audit_single_slide(
                 ff = (c.get("s") or {}).get("fontFamily", "")
                 if ff:
                     fonts_seen.add(ff)
-            # Wide spacious tables (<= 5 data rows, width >= 760px) should use >= 18.5px for conference legibility
+            # Wide spacious tables (<= 5 data rows, width >= 760px) should use >= 20.5px for conference legibility
             if b.get("w", 0) >= 760 and 0 < len(rows) <= 5:
                 cell_sizes = [
                     num((cell.get("s") or {}).get("fontSize"))
@@ -298,11 +298,11 @@ def audit_single_slide(
                     for cell in (r.get("cells") or [])
                     if num((cell.get("s") or {}).get("fontSize")) > 0
                 ]
-                if cell_sizes and min(cell_sizes) < 18.5:
+                if cell_sizes and min(cell_sizes) < 20.5:
                     issues.append({
                         "severity": "warning",
                         "code": "table_font_small",
-                        "message": f"Spacious wide table ({b.get('w', 0):.0f}px, {len(rows)} rows) uses small cell font ({min(cell_sizes):.1f}px < 18.5px). Increase to 20-22px for conference projection.",
+                        "message": f"Spacious wide table ({b.get('w', 0):.0f}px, {len(rows)} rows) uses small cell font ({min(cell_sizes):.1f}px < 20.5px). Increase to 22-25px for conference projection.",
                     })
             continue
 
