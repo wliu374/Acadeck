@@ -46,6 +46,7 @@ Do NOT apply one uniform layout or text-to-image ratio across the whole deck. Ad
 ### Section Composition Rules
 1. **Background / Motivation / Research Gap (`Text > Image`)**:
    - Never mix advantages, limitations, and elaborations into one flat undifferentiated bullet list. Clearly separate **Advantages / Context**, **Current Limitations**, and **Research Gap** using either clean open columns or 1–2 complementary softly tinted rounded-corner panels (e.g., Soft Sage vs. Soft Rose), paired with supporting photos, real-world videos, or a refined conceptual `<svg>` flow.
+   - **Side-by-Side Peer Contrasts (Avoid Hollow Full-Width Stacked Boxes)**: Whenever a slide presents **2 parallel or contrasting groups of short bullets** (e.g., *Advantages vs. Limitations*, *Ground vs. Aerial*, *Limitations vs. Future Work*, *Method A vs. Method B*), place them **side-by-side in Left–Right columns** rather than stacking two full-width horizontal rectangles on top of each other (which leaves the right half of each box hollow).
 2. **Goal & Objectives (`Text > Image`)**:
    - Highlight the overarching **Goal** cleanly in a visibly distinct rounded-corner panel (e.g., Soft Academic Blue `#E8F1FA` or Soft Rose `#FCEAEA` with subtle border) and present the numbered **Objectives** beneath a prominent bold `26–30px` heading (`Objectives`) with generous `24–26px` body text. Pair with a grounded photo or cropped demo `<video>` on the right when available.
 3. **Materials & Methods — "How It Works" (`Text > Image`, Zero Label Repetition)**:
@@ -110,6 +111,7 @@ Let the **cropped image/video's actual geometry** + **section priority** determi
 ---
 
 ## 5. Academic Three-Line Table & Footnote Standard (Hard Rules)
+- **When to Prefer a Compact Table**: For structured multi-attribute information — such as **experimental setup parameters** (date, speed, altitude, replicates, metrics), **multi-year/multi-site dataset splits**, or **cohort/platform specifications** — prefer a crisp 2–5 row three-line table over colon-prefixed prose bullets so variables and values align cleanly at a glance.
 1. **Mandatory Three-Line Structure**:
    - Every data table MUST explicitly style all three horizontal rules:
      - **Top rule**: `thead tr:first-child th { border-top: 2px solid #1F2429; }`
