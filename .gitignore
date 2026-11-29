@@ -16,7 +16,16 @@ tool_specs.json
 .playwright-browsers/
 workspace/
 /memory/
-outputs/
+outputs/*
+!outputs/Biquan_ForageBiomass_Conference_v3_Opus55claude_UNL.pptx
+!outputs/Xinhao_SpatialTransition_Conference_v10_UNL.pptx
+materials/*
+!materials/Biquan/
+materials/Biquan/*
+!materials/Biquan/Forage biomassestimation using UAV-based remote sensing and machine learning.pdf
+!materials/Xinhao/
+materials/Xinhao/*
+!materials/Xinhao/Spatial Mapping of the Precancer-to-Cancer Transition in Breast and Prostate.pdf
 cache/
 .cache/
 .memory/
@@ -29,6 +38,8 @@ result.json
 metrics_summary.json
 suite_report.json
 *.pptx
+!outputs/Biquan_ForageBiomass_Conference_v3_Opus55claude_UNL.pptx
+!outputs/Xinhao_SpatialTransition_Conference_v10_UNL.pptx
 *.ppt
 *.log
 *.sqlite

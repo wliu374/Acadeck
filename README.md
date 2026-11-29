@@ -1,212 +1,168 @@
-<h1 align="center">MemSlides</h1>
+# MemSlides Upgrade
 
-<p align="center">
-  <strong>Hierarchical Memory for Personalized Slide Generation</strong><br>
-  Multi-turn Local Revision with User-profile, Working, and Tool Memory
-</p>
+**A taste-calibrated, template-mounted academic & technical slide generation workflow built on top of [MemSlides](https://github.com/huohua325/Memslides).**
 
-<p align="center">
-  Official code repository for the MemSlides paper.
-</p>
+This repository extends the upstream **MemSlides** framework (Apache-2.0) into an end-to-end conference presentation tool designed for turning scientific papers (and optional field photos/videos) into clean, editable, projection-ready `.pptx` decks mounted directly onto official PowerPoint templates—paired with verbatim first-person speaker notes and automated visual auditing.
 
-<p align="center">
-  <a href="https://memslides.com/"><img alt="Website" src="assets/badges/website.svg" height="36"></a>
-  <a href="#demo"><img alt="Demo Video" src="assets/badges/demo-video.svg" height="36"></a>
-  <a href="https://arxiv.org/abs/2606.17162"><img alt="Paper" src="assets/badges/paper.svg" height="36"></a>
-  <a href="https://memslides.github.io/"><img alt="Project Page" src="assets/badges/project-page.svg" height="36"></a>
-  <a href="https://hub.docker.com/r/huohua325/memslides"><img alt="Docker Hub" src="assets/badges/docker-hub.svg" height="36"></a>
-</p>
+> **Upstream attribution:** Core runtime, memory abstractions, and base repository structure come from [MemSlides](https://github.com/huohua325/Memslides) by Ye Jin, Yangyang Xu, Jun Zhu, and Yibo Yang ([arXiv:2606.17162](https://arxiv.org/abs/2606.17162)). See [Citation](#citation) and [License](#license) below.
 
-This repository contains the **official implementation** of [**MemSlides: A Hierarchical Memory-Driven Agent Framework for Personalized Slide Generation with Multi-turn Local Revision**](https://arxiv.org/abs/2606.17162).
+---
 
-MemSlides integrates user-profile memory, working memory, and tool memory to support persistent personalization, revision-context retention, and the reuse of tool-execution experience. The implementation includes slide-generation and revision pipelines, template induction, artifact export, and experiment utilities for studying these mechanisms.
+## What's Upgraded vs. Upstream MemSlides
 
-> **Official website:** [memslides.com](https://memslides.com/). The domain `memslides.org` is not operated by this project and is not affiliated with this repository.
+| Area | Upstream MemSlides | MemSlides Upgrade (This Repository) |
+| --- | --- | --- |
+| **Template Mounting & PowerPoint Fidelity** | Generic HTML-to-PPTX export; Chrome vs. PowerPoint font metrics can diverge and cause wrapping/overflow. | Direct native master-layout mounting via `runner/export_on_template.py` + `runner/extract_dom.js`: injects local Office CloudFonts (e.g., `Aptos`) into headless Chrome so line wrapping matches PowerPoint, unifies sibling `<li>` items into single multi-paragraph text frames, preserves strict OOXML three-line table borders (`lnL/lnR/lnT/lnB`), and embeds playable native `<video>` shapes. |
+| **Scientific PDF Figure & Video Preprocessing** | Basic asset extraction that can fragment vector axes/legends or leave journal margins, watermarks, and black video bars. | `runner/prepare_workspace.py`, `runner/preprocess_images.py`, and `runner/preprocess_videos.py` perform 220-DPI composite PDF figure rendering (preserving vector axes and legends), publisher vertical-watermark stripping, automatic white-margin and `(a)/(b)` sub-label cropping, and `ffmpeg` black-bar cropping with poster-frame extraction. |
+| **Academic Layout & Aesthetic Skill** | General slide generation prompts. | Dedicated general-purpose `skills/slide-layout-design/SKILL.md`: projector-calibrated 7-palette soft-tint rounded panels, strictly equal-width (`50% / 50%`) contrast panels with distinct per-panel tints on multi-panel slides, aspect-ratio-driven layout matrix, clean redrawn vector/HTML legends, selective academic three-line tables (`22–25px` wide tables, compact `Parameter \| Specification` setup tables), and natural declarative conclusions. |
+| **Narrative Logic & Results Completeness** | Standard manuscript drafting. | Dual-stage conference prompts (`runner/stage1_conference_prompt.md`, `runner/stage2_template_conference_prompt.md`) enforce causal storytelling (*Context/Advantages → Limitations → Research Gap → Goal & Objectives → Methods → Results*), **complete coverage of every Results subsection, primary figure panel, and quantitative table**, and verbatim first-person read-aloud Speaker Notes on every slide. |
+| **Automated Per-Module Visual Audit Gate** | Basic layout checks. | `runner/audit_slides.py` enforces 15+ deterministic checks module by module before export: symmetric page safe zones, text-image overlap & gutter width, table-text & text-container overlap, PowerPoint container overflow buffers, three-line table rules, wide-table font floor (`>= 20.5px`), and speaker-note validation. |
+| **Bundled Personal Taste Profile** | Requires building preferences interactively from scratch. | Ships with a distilled, low-density academic presentation taste profile (`taste_profiles/user_v3/`, ready to use without needing the original reference decks) plus `runner/induct_taste.py` so you can customize or run in pure neutral mode by omitting `--profile`. |
 
-## Demo
+For detailed engineering notes on each module, see [UPGRADE_NOTES.md](UPGRADE_NOTES.md).
 
-The following demonstration illustrates slide generation, multi-turn revision, explicit preference saving, preference reuse, and export through the web interface.
+---
 
-https://github.com/user-attachments/assets/51abee82-14bf-4b34-adf8-6f630086bb87
+## Example Outputs
 
-<sub>60-second website walkthrough using a four-slide research example. Waiting time is shortened; previews and downloads use a previously generated public example. Saving a preference is an explicit choice.</sub>
+All example slides below were exported directly to native editable `.pptx` on a real institutional master template and rendered by **Microsoft PowerPoint** (zero manual touch-ups).
 
-## News
+### Example 1 — Precision Agriculture / UAV Remote Sensing
+- **Source paper:** [Forage biomass estimation using UAV-based remote sensing and machine learning (PDF)](materials/Biquan/Forage%20biomassestimation%20using%20UAV-based%20remote%20sensing%20and%20machine%20learning.pdf)
+- **Generated deck (26 slides, editable `.pptx` + Speaker Notes):** [Biquan_ForageBiomass_Conference_v3_Opus55claude_UNL.pptx](outputs/Biquan_ForageBiomass_Conference_v3_Opus55claude_UNL.pptx)
 
-- **Web interface:** the updated [online demonstration](https://memslides.com/) provides access to slide generation, revision, preference management, and export.
-- **Demonstration video:** the [new walkthrough](#demo) illustrates the workflow and the reuse of saved preferences across presentations.
-- **Research materials:** the [paper](https://arxiv.org/abs/2606.17162) and [project page](https://memslides.github.io/) describe the framework and present qualitative examples.
+<table>
+  <tr>
+    <td width="50%">
+      <img src="assets/examples/biquan_03_background_panels.png" alt="Biquan Slide 3: Equal-width contrast panels and conceptual pasture sampling diagram" />
+      <br /><sub><strong>Background & Motivation:</strong> equal-width 50/50 rounded panels + domain-intuitive vector sampling illustration.</sub>
+    </td>
+    <td width="50%">
+      <img src="assets/examples/biquan_21_maps_legend.png" alt="Biquan Slide 21: Vertically aligned RGB, NDVI, and forage biomass maps with redrawn legends" />
+      <br /><sub><strong>Multi-Layer Spatial Results:</strong> aligned RGB, NDVI, and biomass maps with redrawn high-legibility vector legends & scale bar.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/examples/biquan_22_sampling_table.png" width="72%" alt="Biquan Slide 22: Enlarged NDVI map paired with full percentile three-line table" />
+      <br /><sub><strong>Integrated Map + Quantitative Table:</strong> full-width NDVI map paired with a complete three-line percentile table and clean takeaways.</sub>
+    </td>
+  </tr>
+</table>
 
-## Key Capabilities
+### Example 2 — Cancer Biology / Spatial Multi-Omics
+- **Source paper:** [Spatial Mapping of the Precancer-to-Cancer Transition in Breast and Prostate (PDF)](materials/Xinhao/Spatial%20Mapping%20of%20the%20Precancer-to-Cancer%20Transition%20in%20Breast%20and%20Prostate.pdf)
+- **Generated deck (22 slides, editable `.pptx` + Speaker Notes):** [Xinhao_SpatialTransition_Conference_v10_UNL.pptx](outputs/Xinhao_SpatialTransition_Conference_v10_UNL.pptx)
 
-| Capability | Implementation |
-| --- | --- |
-| Personalized generation | Generate slides from instructions and source materials, conditioned on presentation intent and stored user preferences. |
-| Multi-turn local revision | Interpret natural-language feedback and apply edits to the affected slide or region while retaining revision context. |
-| Template induction | Derive reusable template profiles from existing PPTX files. |
-| Artifact export | Produce slide HTML and PPTX artifacts, with PDF export when available. |
-| Experiment execution | Run packaged or custom experiment suites and produce reports for analysis. |
+<table>
+  <tr>
+    <td width="50%">
+      <img src="assets/examples/xinhao_03_background_biology.png" alt="Xinhao Slide 3: Shared biology and 2D limitations with Research Gap and biological diagram" />
+      <br /><sub><strong>Causal Framing:</strong> 50/50 contrast panels + full-width Research Gap callout above the biological transition schematic.</sub>
+    </td>
+    <td width="50%">
+      <img src="assets/examples/xinhao_10_3d_lightsheet.png" alt="Xinhao Slide 10: 3D lightsheet fluorescence volumes" />
+      <br /><sub><strong>Figure-Led Results:</strong> crisp composite PDF figure extraction preserving fine 3D coordinate axes and annotations.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/examples/xinhao_17_protein_validation.png" width="72%" alt="Xinhao Slide 17: Three-line protein validation table paired with CODEX and IF microscopy" />
+      <br /><sub><strong>Side-by-Side Table + Microscopy:</strong> highlighted three-line statistical table paired cleanly with CODEX/IF fluorescence panels.</sub>
+    </td>
+  </tr>
+</table>
 
-## Getting Started
+---
 
-### Online Demonstration
+## Quick Start
 
-The hosted demonstration is available at **[memslides.com](https://memslides.com/)**. Sign-in or registration is required to access the interface.
-
-The interface supports specifying the topic, audience, language, and slide count, followed by preview and natural-language revision. Preference persistence is explicit: users save selected preferences and activate them for subsequent presentations.
-
-This repository provides the Python implementation and experiment environment associated with the paper. The Docker image supports CLI execution and experiment reproduction.
-
-### Local Installation and Inference
-
-Recommended environment: **Python 3.11, Node.js 20**, LibreOffice, Poppler, CJK fonts, and Playwright Chromium. See the [installation guide](docs/INSTALL.md) for Windows, private configuration, and export setup.
-
-On Linux, with Conda installed:
-
-```bash
-git clone https://github.com/huohua325/Memslides.git
-cd Memslides
-
-sudo apt-get update
-sudo apt-get install -y libreoffice fontconfig fonts-noto-cjk poppler-utils
-
-conda env create -f environment.yml
-conda activate memslides
-pip install -e ".[research]"
-python -m playwright install chromium ffmpeg
-```
-
-**Configure your models before generating.** Copy the public configuration to a local file:
-
-```bash
-cp src/memslides/memslides.yaml memslides.yaml
-```
-
-Configure the root-level `memslides.yaml` with your model endpoints, model names, and credentials for the agents and enabled services. This local file is ignored by git; the packaged [public configuration](src/memslides/memslides.yaml) contains environment-variable placeholders. Credentials can also be supplied through those environment variables. See [configuration details](docs/INSTALL.md#configuration).
-
-Generate a deck, then revise it in the **same workspace**:
+### 1. Environment Setup
+Recommended: **Python 3.11+**, **Playwright Chromium**, **PyMuPDF**, **python-pptx**, **Pillow**, and **ffmpeg** (optional, for video black-bar cropping).
 
 ```bash
-python -m memslides --config memslides.yaml --workspace .memslides/demo generate \
-  --instruction "Create a four-slide research overview" --num-pages 4
+git clone https://github.com/wliu374/memslides-upgrade.git
+cd memslides-upgrade
 
-python -m memslides --config memslides.yaml --workspace .memslides/demo revise \
-  --feedback "Shorten the title on slide 2"
+python -m venv .venv
+# Activate your virtual environment, then install dependencies:
+pip install -e ".[dev,research]"
+pip install pymupdf python-pptx pillow
+python -m playwright install chromium
 ```
 
-The commands print a JSON result with the workspace and available artifact paths. Global options such as `--config`, `--workspace`, and `--language` go **before** the subcommand.
-
-<details>
-<summary><strong>Docker, templates, and experiment reproduction</strong></summary>
-
-The [published Docker image](https://hub.docker.com/r/huohua325/memslides) includes the experiment environment. It runs a CLI job; see the [Docker guide](docker/README.md) for image tags, credentials, and persistent volumes.
+### 2. Run the Upgrade Pipeline on a Paper
+Place your paper (`.pdf` or `.docx`) and any optional photos/videos inside a local project folder (e.g., `materials/my_project/`), then run:
 
 ```bash
-docker run --rm huohua325/memslides:v2.0.1 python -m memslides.experiment --help
+# Step 1: Preprocess paper, composite PDF figures, images, videos, and template metadata
+python runner/prepare_workspace.py --stage init \
+  --materials-dir materials/my_project \
+  --template path/to/your_template.pptx \
+  --profile taste_profiles/user_v3/user_taste_profile.json \
+  --workspace .memslides/my_project
+
+# Step 2 (Stage 1): Run your LLM coding agent in .memslides/my_project
+# using runner/stage1_conference_prompt.md to produce outputs/manuscript.md
+
+# Step 3 (Stage 1.5): Build aspect-ratio-aware layout plan
+python runner/prepare_workspace.py --stage plan \
+  --workspace .memslides/my_project
+
+# Step 4 (Stage 2): Run your LLM coding agent module-by-module
+# using runner/stage2_template_conference_prompt.md + skills/slide-layout-design/SKILL.md
+# and verify each module with:
+python runner/audit_slides.py .memslides/my_project/outputs \
+  --slides 1-6 --preferred-font "Aptos" \
+  --out-dir .memslides/my_project/outputs/_audit/module_1
+
+# Step 5: Export directly onto the official .pptx template master layouts
+python runner/export_on_template.py \
+  .memslides/my_project/outputs \
+  path/to/your_template.pptx \
+  outputs/my_presentation.pptx \
+  --preferred-font "Aptos"
 ```
 
-Induct a PPTX template:
+> **Optional Taste Profile:** Omit `--profile` to run with pure neutral defaults, pass `taste_profiles/user_v3/user_taste_profile.json` to reuse the bundled low-density academic style, or build your own profile from favorite decks with `python runner/induct_taste.py`.
 
+### 3. Run Regression Tests
 ```bash
-python -m memslides template induct --template-file template.pptx
+pytest -q
 ```
 
-After configuring credentials, run the packaged one-slide verification suite:
+---
 
-```bash
-python -m memslides.experiment run smoke_minimal \
-  --output-base .memslides/experiments --parallel 1
-
-python -m memslides.experiment report .memslides/experiments/smoke_minimal
-python -m memslides.experiment personas
-```
-
-`smoke_minimal` performs real generation and PPTX export; it requires model credentials. Pass another packaged suite name or a local suite YAML path to run a different experiment. See the [experiment guide](docs/INSTALL.md#run-experiments).
-
-</details>
-
-## Method Overview
-
-The framework organizes generation and revision around three complementary memory components:
-
-- **User-profile memory** stores persistent preferences and retrieves them according to presentation intent for subsequent generation tasks.
-- **Working memory** maintains task-specific constraints, temporary preferences, and editing state across revision turns.
-- **Tool memory** stores and retrieves prior tool-execution experience to inform related editing operations.
-
-During local revision, the runtime interprets user feedback to identify the affected slide region and constrain the scope of the update. See the paper for the method and experimental evaluation.
-
-<p align="center">
-  <img src="assets/figures/memslides_memory_workflow.png" width="92%" alt="MemSlides framework showing user-profile memory, working memory, tool memory, and local revision">
-</p>
-
-**Research resources:** [Paper](https://arxiv.org/abs/2606.17162) · [Project page](https://memslides.github.io/) · [Hugging Face Space](https://huggingface.co/spaces/huohua325/MemSlides).
-
-<details>
-<summary><strong>A closer look at memory and local revision</strong></summary>
-
-<p align="center">
-  <img src="assets/figures/user_profile_preference_memory_lifecycle.png" width="45%" alt="User-profile preference memory lifecycle">
-  <img src="assets/figures/tool_memory.png" width="45%" alt="Tool memory extraction and retrieval">
-</p>
-
-<p align="center">
-  <img src="assets/figures/localized_modify_example.png" width="85%" alt="An example of a localized slide revision">
-</p>
-
-</details>
-
-<details>
-<summary><strong>Repository map and developer checks</strong></summary>
+## Repository Structure
 
 ```text
-src/memslides/              Python runtime, contracts, and public CLI
-src/memslides/pipelines/    Generation, revision, and export
-src/memslides/memory/       Profile, working, and tool memory
-src/memslides/experiment/   Experiment suites and reports
-src/memslides/tools/        MCP tools and services
-tests/                     Regression and contract tests
-docs/INSTALL.md            Installation and configuration
-docker/README.md           Docker environment and image tags
-.memslides/                Ignored local workspaces and outputs
+runner/
+  prepare_workspace.py                  # PDF composite figure extraction, workspace init & plan
+  preprocess_images.py                  # Margin & corner sub-label (a)/(b) cropping
+  preprocess_videos.py                  # ffmpeg black-bar cropping & poster generation
+  audit_slides.py                       # 15+ automated layout, overlap, table & font checks
+  export_on_template.py                 # Native .pptx template mounting, CloudFonts sync & video export
+  extract_dom.js                        # Chromium DOM geometry & legend/table style extractor
+  induct_taste.py                       # Optional taste-profile induction from reference decks
+  stage1_conference_prompt.md           # Stage 1 narrative, Results coverage & Speaker Notes prompt
+  stage2_template_conference_prompt.md  # Stage 2 module-by-module design & Visual Critic prompt
+skills/
+  slide-layout-design/SKILL.md          # General-purpose academic slide composition & visual audit skill
+taste_profiles/
+  user_v3/                              # Bundled low-density academic taste profile (no source PPTX required)
+materials/                              # Public example papers (local projects ignored via .gitignore)
+outputs/                                # Selected showcase .pptx outputs (other local outputs ignored)
+assets/examples/                        # PowerPoint-rendered preview images for README showcase
+tests/test_upgrade_workflow.py          # Regression test suite for audit, export & preprocessing
+src/memslides/                          # Upstream MemSlides core framework
+UPGRADE_NOTES.md                        # Detailed engineering changelog
 ```
 
-Install the development tools and run the Python checks used by continuous integration:
-
-```bash
-pip install -e ".[dev,research]"
-python -m compileall -q src tests
-python scripts/check_source_hygiene.py
-python -m pytest -q
-ruff check src tests
-```
-
-To check the Node export runtime, install dependencies from the root `package.json`:
-
-```bash
-npm ci
-npm run check:pptx-export
-```
-
-</details>
-
-## Contributing
-
-Implementation questions, reproducibility reports, and proposed extensions are welcome in [Issues](https://github.com/huohua325/Memslides/issues).
-
-- **Report a bug:** [open an issue](https://github.com/huohua325/Memslides/issues/new) with reproduction steps, your environment, and sanitized logs. Mention whether it concerns the website or the local runtime.
-- **Report an experimental issue:** provide the suite or configuration used, relevant environment details, and the observed result.
-- **Propose an extension:** describe the research or implementation motivation and the intended behavior.
-- **Contribute code or documentation:** browse [open issues](https://github.com/huohua325/Memslides/issues), discuss substantial changes first, and include relevant checks in your pull request. Corrections and reproducible examples are welcome.
-
-To follow implementation releases, choose **Watch → Custom → Releases** on GitHub.
-
-### Privacy and configuration
-
-Keep API keys in environment variables, `.env`, or private YAML files. Do not commit credentials, generated workspaces, or memory databases. Remove private content from examples and logs before sharing them. External acquisition depends on the services you configure; review downloaded assets before presenting.
+---
 
 ## Citation
 
-If you use MemSlides in your research, please cite:
+This project builds on **MemSlides**. If you use this repository or upstream MemSlides in your work, please cite the original MemSlides paper:
 
 ```bibtex
 @misc{jin2026memslides,
@@ -223,4 +179,4 @@ If you use MemSlides in your research, please cite:
 
 ## License
 
-Released under the [Apache License 2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for included components.
+Released under the [Apache License 2.0](LICENSE), preserving upstream copyright and [third-party notices](THIRD_PARTY_NOTICES.md).
