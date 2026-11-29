@@ -111,7 +111,7 @@ Let the **cropped image/video's actual geometry** + **section priority** determi
 ---
 
 ## 5. Academic Three-Line Table & Footnote Standard (Hard Rules)
-- **Use Tables Selectively (Never Redundant!)**: Use a crisp three-line table when presenting the paper's quantitative comparison tables or genuinely multi-attribute side-by-side specs. **Never** force a redundant summary table onto a slide whose figure (such as a latency timeline or trend plot) already communicates the key story clearly — a concise 1–2 line takeaway textbox is cleaner and less cluttered.
+- **Use Tables Selectively (Structured Specs Yes, Redundant Summaries No)**: Use a crisp three-line table for (a) quantitative comparison tables or multi-attribute specs, and (b) **experimental / field-test / apparatus setup slides with 3+ structured `Parameter: Value` specs paired with a photo or site map** (where those values are not printed inside the image). **Never** stack a redundant summary table onto a slide whose quantitative figure (e.g., latency timeline, scatter plot, boxplot, or trend plot) already communicates the numbers clearly — a concise 1–2 line takeaway textbox is cleaner and less cluttered.
 1. **Mandatory Three-Line Structure**:
    - Every data table MUST explicitly style all three horizontal rules:
      - **Top rule**: `thead tr:first-child th { border-top: 2px solid #1F2429; }`
