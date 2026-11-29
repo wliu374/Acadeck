@@ -46,7 +46,7 @@ Do NOT apply one uniform layout or text-to-image ratio across the whole deck. Ad
 ### Section Composition Rules
 1. **Background / Motivation / Research Gap (`Text > Image`)**:
    - Never mix advantages, limitations, and elaborations into one flat undifferentiated bullet list. Clearly separate **Advantages / Context**, **Current Limitations**, and **Research Gap** using either clean open columns or 1–2 complementary softly tinted rounded-corner panels (e.g., Soft Sage vs. Soft Rose), paired with supporting photos, real-world videos, or a refined conceptual `<svg>` flow.
-   - **Side-by-Side Peer Contrasts (Avoid Hollow Full-Width Stacked Boxes)**: Whenever a slide presents **2 parallel or contrasting groups of short bullets** (e.g., *Advantages vs. Limitations*, *Ground vs. Aerial*, *Limitations vs. Future Work*, *Method A vs. Method B*), place them **side-by-side in Left–Right columns** rather than stacking two full-width horizontal rectangles on top of each other (which leaves the right half of each box hollow).
+   - **Equal-Width Side-by-Side Contrasts (`50% / 50%`) + Bottom Gap Callout**: Whenever a slide contrasts **2 parallel groups of short bullets** (e.g., *Advantages vs. Limitations*, *Ground vs. Aerial*, *Limitations vs. Future Work*), place them **side-by-side in strictly EQUAL-WIDTH (`50% / 50%`) Left–Right columns** (NEVER unequal widths like `35% / 62%`, and never two hollow full-width stacked rectangles!). A proven, clean Background contrast layout is **two equal-width softly tinted rounded panels on top + one clean full-width `Research Gap:` textbox/band underneath**.
 2. **Goal & Objectives (`Text > Image`)**:
    - Highlight the overarching **Goal** cleanly in a visibly distinct rounded-corner panel (e.g., Soft Academic Blue `#E8F1FA` or Soft Rose `#FCEAEA` with subtle border) and present the numbered **Objectives** beneath a prominent bold `26–30px` heading (`Objectives`) with generous `24–26px` body text. Pair with a grounded photo or cropped demo `<video>` on the right when available.
 3. **Materials & Methods — "How It Works" (`Text > Image`, Zero Label Repetition)**:
@@ -101,17 +101,17 @@ Let the **cropped image/video's actual geometry** + **section priority** determi
 | **Two Co-Equal Figures or Parallel Concepts** | Any paired items | **Balanced Left–Right Columns** | Align top edges, captions, and visual weights across both columns; scale denser diagrams larger than simple photos so fine text remains readable. |
 | **Dense Detail Figure (Maps / Multi-Panel Plots)** | Any | **Hero Stage (`>= 60–75%` body area)** | Maximize rendered size so fine markers and labels remain readable from the back row; replace cramped raster legends with crisp `18–20px` native HTML legends cleanly separated from adjacent text/tables. |
 
-### Conceptual Workflow Diagram Rule (Zero Crude Wireframe Boxes)
-- When drawing a conceptual comparison diagram (e.g., *Current Multi-Step Practice* vs. *Proposed Single-Loop Method*), **NEVER** build it from raw black-bordered HTML `<div>` rectangles and unicode arrows!
-- Always author a **clean, refined inline `<svg>`** with:
-  - Soft subtle tinted rounded step pills (`rx="10"`), muted neutral fills for baseline steps (`#EFECE4`, subtle `#C8C4BA` stroke), and light accent tint (`#FCEAEA` or `#E8F1FA`, crisp `#C00000` or `#1D4F7A` stroke) for the proposed approach;
+### Conceptual Workflow Diagram Rule (Intuitive & Refined — Zero Crude Wireframes or Bare Arrow-Text Lines)
+- When drawing a conceptual comparison diagram (e.g., *Current Multi-Step Practice* vs. *Proposed Single-Loop Method*), **NEVER** build it from raw black-bordered HTML `<div>` rectangles, abstract unlabeled geometric boxes, or bare text strings connected by thin arrows!
+- Always author a **concrete, domain-intuitive inline `<svg>`** with:
+  - Soft subtle tinted rounded step pills (`rx="10"`), muted neutral fills for baseline steps (`#EFECE4`, subtle `#C8C4BA` stroke), and light accent tint (`#FCEAEA` or `#E8F1FA`, crisp `#C00000` or `#1D4F7A` stroke) for the focal concept — or concrete domain silhouettes/slices that an audience understands in 1 second;
   - Clean vector arrows with proper arrowheads (`<polygon>` or `<marker>`) centered cleanly between nodes;
   - Generous internal padding and crisp `Aptos` labels (`>= 16px`) so `export_on_template.py` rasterizes it at 2× transparent retina resolution cleanly onto the template canvas.
 
 ---
 
 ## 5. Academic Three-Line Table & Footnote Standard (Hard Rules)
-- **When to Prefer a Compact Table**: For structured multi-attribute information — such as **experimental setup parameters** (date, speed, altitude, replicates, metrics), **multi-year/multi-site dataset splits**, or **cohort/platform specifications** — prefer a crisp 2–5 row three-line table over colon-prefixed prose bullets so variables and values align cleanly at a glance.
+- **Use Tables Selectively (Never Redundant!)**: Use a crisp three-line table when presenting the paper's quantitative comparison tables or genuinely multi-attribute side-by-side specs. **Never** force a redundant summary table onto a slide whose figure (such as a latency timeline or trend plot) already communicates the key story clearly — a concise 1–2 line takeaway textbox is cleaner and less cluttered.
 1. **Mandatory Three-Line Structure**:
    - Every data table MUST explicitly style all three horizontal rules:
      - **Top rule**: `thead tr:first-child th { border-top: 2px solid #1F2429; }`
