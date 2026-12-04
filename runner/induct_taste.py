@@ -7,14 +7,14 @@ Extracts BOTH positive preferences ("what the user likes") AND negative taboos
   - reference_decks/pairs/<name>/     (optional: before/draft.pptx -> after/final.pptx pairs)
   - reference_decks/notes.txt         (optional: 1-2 lines of explicit likes/dislikes)
 
-Outputs (into --out-dir, default: memslides_upgrade/taste_profiles/default/):
+Outputs (into --out-dir, default: taste_profiles/default/):
   - taste_analysis_raw.json   (quantitative metrics, contrastive diffs, pair deltas)
   - user_taste_profile.json   (directly usable with prepare_workspace.py --profile)
   - TASTE_SKILL.md            (human- and agent-readable DO / DO-NOT taste skill)
 
 Usage:
-  python memslides_upgrade/runner/induct_taste.py
-  python memslides_upgrade/runner/induct_taste.py --decks-dir path/to/decks --with-claude --model opus
+  python runner/induct_taste.py
+  python runner/induct_taste.py --decks-dir path/to/decks --with-claude --model opus
 """
 from __future__ import annotations
 

@@ -10,16 +10,16 @@ reference_decks/
 │   └── talk_a/
 │       ├── before.pptx   (or draft.pptx / v1.pptx)
 │       └── after.pptx    (or final.pptx / v2.pptx)
-└── notes.txt          # Optional: 1-2 lines of explicit likes or taboos
+└── notes.txt          # Optional: copy from notes.example.txt and list explicit likes or taboos
 ```
 
-Then run:
+Then run from the repository root:
 
-```powershell
-python memslides_upgrade/runner/induct_taste.py
+```bash
+python runner/induct_taste.py
 # Or add --with-claude --model opus for deeper qualitative synthesis
 ```
 
-Outputs are saved to `memslides_upgrade/taste_profiles/default/`:
-- `user_taste_profile.json` — pass via `--profile` when generating a new deck
-- `TASTE_SKILL.md` — readable DO / DO-NOT taste skill
+Outputs are saved to `taste_profiles/default/`:
+- `user_taste_profile.json` — pass via `--profile` when running `runner/prepare_workspace.py`
+- `TASTE_SKILL.md` — human- and agent-readable DO / DO-NOT taste skill

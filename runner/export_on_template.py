@@ -1,9 +1,9 @@
-"""Native Template-Mounted HTML -> Editable .pptx Exporter for MemSlides Upgrade.
+"""Native Template-Mounted HTML -> Editable .pptx Exporter for Acadeck.
 
 Directly instantiates slides on the user's real .pptx template master layouts
-(e.g., Seal-BigTen-Template(1).pptx: Title Slide, Section Slide, Title and Content,
-Closing and Contact Info), preserving all authentic master logos, brand seals,
-and footers while writing 100% native editable foreground PowerPoint objects:
+(e.g., Title Slide, Section Slide, Title and Content, Closing and Contact Info),
+preserving all authentic master logos, brand seals, and footers while writing
+100% native editable foreground PowerPoint objects:
   - Native editable text boxes (per-run font/size/weight/color/sub/sup/highlight)
   - Native editable shapes (rectangles, rounded rectangles, circular ovals)
   - Native editable tables (clean border styling, highlighted rows)
@@ -13,7 +13,7 @@ and footers while writing 100% native editable foreground PowerPoint objects:
   - Automated QA checks: footer safe-zone, text overlap collision, min font size
 
 Usage:
-  python memslides_upgrade/runner/export_on_template.py <html_dir> <template.pptx> <out.pptx> [report.json]
+  python runner/export_on_template.py <html_dir> <template.pptx> <out.pptx> [report.json]
 """
 from __future__ import annotations
 

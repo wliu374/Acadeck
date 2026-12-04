@@ -70,8 +70,20 @@ def iter_doc_paths() -> list[Path]:
     paths: list[Path] = [DOC_ROOTS[0]]
     for root in DOC_ROOTS[1:]:
         if root.exists():
-            paths.extend(root.rglob("*.md"))
+            paths.extend(p for p in root.rglob("*.md") if not p.name.endswith("_zh.md"))
     return paths
+
+
+ALLOWED_LANG_SWITCHERS = (
+    "[简体中文](README_zh.md)",
+    "[简体中文](../README_zh.md)",
+)
+
+
+def strip_allowed_lang_switchers(text: str) -> str:
+    for token in ALLOWED_LANG_SWITCHERS:
+        text = text.replace(token, "")
+    return text
 
 
 def check_yaml_comments(path: Path) -> list[str]:
@@ -88,7 +100,7 @@ def main() -> int:
     for path in sorted(SOURCE_ROOT.rglob("*.py")):
         failures.extend(check_python(path))
     for path in iter_doc_paths():
-        text = path.read_text(encoding="utf-8")
+        text = strip_allowed_lang_switchers(path.read_text(encoding="utf-8"))
         if contains_han(text):
             failures.append(f"{path.relative_to(ROOT)}: Chinese maintenance text")
     if ROLE_ROOT.exists():

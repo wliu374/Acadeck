@@ -1,0 +1,7 @@
+# Optional explicit presentation preferences for `runner/induct_taste.py`.
+# Copy this file to `reference_decks/notes.txt` and customize before running induction.
+
+- Preferred font: Aptos for both headings and body text.
+- Keep slides low-density and clarity-first; move detailed transitions into verbatim first-person Speaker Notes.
+- Use clean three-line tables (top rule, header bottom rule, bottom rule) for quantitative results.
+- Avoid oversized advertising-style KPI hero numbers, decorative badges, or heavy dark blocks.

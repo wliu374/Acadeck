@@ -1,4 +1,4 @@
-"""General-purpose paper figure preprocessor for MemSlides Upgrade.
+"""General-purpose paper figure preprocessor for Acadeck.
 
 Cleans extracted manuscript figures before layout planning:
   1. Backs up original untouched files to `<images_dir>/raw/` (idempotent).
@@ -10,7 +10,7 @@ Cleans extracted manuscript figures before layout planning:
      ratio, orientation class, and layout recommendation.
 
 Usage:
-  python memslides_upgrade/runner/preprocess_images.py <images_dir> [--manifest extracted_images.json]
+  python runner/preprocess_images.py <images_dir> [--manifest extracted_images.json]
 """
 from __future__ import annotations
 

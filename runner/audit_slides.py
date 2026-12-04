@@ -1,4 +1,4 @@
-"""Per-Module / Per-Slide Layout & Visual Audit Gate for MemSlides Upgrade.
+"""Per-Module / Per-Slide Layout & Visual Audit Gate for Acadeck.
 
 Renders selected HTML slides via headless Chrome, extracts exact DOM geometry,
 evaluates quantitative layout & typography rules, and stitches a labeled visual
@@ -19,7 +19,7 @@ Checks enforced:
   - speaker_notes_meta_style  : speaker notes look like meta-instructions instead of spoken script
 
 Usage:
-  python memslides_upgrade/runner/audit_slides.py <html_dir> --slides 2-5 --preferred-font Aptos --out-dir <audit_dir>
+  python runner/audit_slides.py <html_dir> --slides 2-5 --preferred-font Aptos --out-dir <audit_dir>
 """
 from __future__ import annotations
 

@@ -1,121 +1,51 @@
-# Installation And Experiment Usage
+# Installation Guide
 
-MemSlides public mode is experiment-oriented. The supported entry points are
-the experiment CLI, the core Python CLI, and the Docker experiment environment.
+[English](../README.md) | [简体中文](../README_zh.md)
 
-## System Requirements
+## Requirements for Acadeck (Paper → Slides Pipeline)
 
-- Python 3.11.
-- Node.js 20 for the PPTX export runtime.
-- LibreOffice, Poppler, and CJK-capable fonts for slide export and document
-  conversion.
-- Playwright Chromium and ffmpeg.
+- **Python 3.11+**
+- **Playwright Chromium** (used for DOM geometry extraction and visual auditing)
+- **PyMuPDF (`pymupdf`)**, **python-pptx**, and **Pillow**
+- **ffmpeg / ffprobe** *(optional — only needed if your project includes `.mp4/.mov/.webm` field videos for black-bar cropping and poster extraction)*
 
-On Linux:
+## Quick Setup (Windows / macOS / Linux)
 
 ```bash
-sudo apt-get update
-sudo apt-get install -y libreoffice fontconfig fonts-noto-cjk poppler-utils
-```
+git clone https://github.com/wliu374/acadeck.git
+cd acadeck
 
-On Windows, install LibreOffice and Poppler separately and make their command
-line tools available on `PATH`.
+python -m venv .venv
+# Windows (PowerShell): .\.venv\Scripts\Activate.ps1
+# macOS / Linux:        source .venv/bin/activate
 
-## Source Setup
-
-```bash
-conda env create -f environment.yml
-conda activate memslides
-pip install -e ".[research]"
-python -m playwright install chromium ffmpeg
-```
-
-For repository development, install the quality-tool extra as well:
-
-```bash
 pip install -e ".[dev,research]"
+pip install pymupdf python-pptx pillow
+python -m playwright install chromium
 ```
 
-The PPTX export runtime installs its Node dependencies automatically into the
-MemSlides cache on first export unless `MEMSLIDES_PPTX_EXPORT_AUTO_INSTALL=0`
-is set. For offline environments, preinstall dependencies from the root
-`package.json` or `src/memslides/presentation_export/package.json`, then set
-`MEMSLIDES_PPTX_EXPORT_NODE_MODULES=/path/to/node_modules`.
-
-## Configuration
-
-Real generation experiments require model and service credentials. Keep
-credentials outside git and provide them through environment variables, `.env`,
-or a private YAML file selected with `MEMSLIDES_CONFIG_FILE` or `--config`.
-
-The packaged public config is `src/memslides/memslides.yaml`; placeholders are
-expanded from the current process environment when loaded.
-
-## Run Experiments
+### Verify Your Installation
 
 ```bash
-python -m memslides.experiment --help
-python -m memslides.experiment run smoke_minimal \
-  --output-base .memslides/experiments \
-  --parallel 1
-```
-
-`smoke_minimal` is a small verification suite. To run another suite, pass a
-packaged suite name or a local YAML path:
-
-```bash
-python -m memslides.experiment run path/to/suite.yml \
-  --output-base .memslides/experiments \
-  --parallel 1
-```
-
-## Docker Environment
-
-The Docker image is an experiment environment, not a long-running service.
-
-```bash
-docker compose build
-docker compose run --rm memslides python -m memslides.experiment --help
-docker compose run --rm memslides python -m memslides.experiment run smoke_minimal \
-  --output-base /app/.cache/memslides/experiments \
-  --parallel 1
-```
-
-For private YAML configuration:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.private.yml run --rm memslides \
-  python -m memslides.experiment run smoke_minimal \
-  --output-base /app/.cache/memslides/experiments \
-  --parallel 1
-```
-
-## Useful Checks
-
-```bash
-python -m compileall -q src tests
-python scripts/check_source_hygiene.py
 pytest -q
-ruff check src tests
-npm ci
-npm run check:pptx-export
-python -m memslides --help
-python -m memslides.experiment --help
 ```
 
-Generated outputs belong under `.memslides/` or another ignored directory and
-must not be committed.
+### Optional: Install `ffmpeg` (for Video Preprocessing)
 
-## Repository Layout
+- **Windows**: `winget install Gyan.FFmpeg`
+- **macOS**: `brew install ffmpeg`
+- **Ubuntu / Debian**: `sudo apt-get update && sudo apt-get install -y ffmpeg`
 
-- `src/memslides/`: runtime code and public CLI/API entry points.
-- `src/memslides/experiment/`: paper reproduction experiments and reports.
-- `src/memslides/tools/`: MCP tool services and startup wrappers.
-- `src/memslides/memory/`: profile, working-memory, retrieval, and storage code.
-- `tests/`: automated tests.
-- `.memslides/` and `~/.cache/memslides/`: ignored runtime state and caches.
+---
 
-The generated `.tools.json` snapshot and the unused internal modules
-`memslides.memory.core.protocols` and `memslides.tools.ask_template_selection`
-are no longer part of the package. Use the public CLI, API, and MCP
-configuration instead.
+## Optional: Upstream MemSlides Experiment Mode
+
+Acadeck preserves the upstream [MemSlides](https://github.com/huohua325/Memslides) core package under `src/memslides/`. If you also want to run upstream MemSlides benchmark experiments (`python -m memslides.experiment`), install the additional upstream runtime tools:
+
+- **Node.js 20+** (`npm ci`)
+- **LibreOffice** and **Poppler** (`pdftoppm`) on `PATH`
+- Configure API credentials via `.env` (see `.env.example`) or `MEMSLIDES_CONFIG_FILE`.
+
+```bash
+python -m memslides.experiment --help
+```

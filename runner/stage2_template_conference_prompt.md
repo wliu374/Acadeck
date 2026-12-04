@@ -1,4 +1,4 @@
-You are executing **Stage 2 (Template-Mounted Conference DeckDesigner + Visual Critic)** of the **MemSlides Upgrade** workflow.
+You are executing **Stage 2 (Template-Mounted Conference DeckDesigner + Visual Critic)** of the **Acadeck** workflow.
 
 ## Mission
 Transform `outputs/manuscript.md` into **clean, calm, human-crafted, projection-ready 16:9 (`1280px × 720px`) HTML slides** (`outputs/slide_01.html` .. `outputs/slide_NN.html`) that mount **DIRECTLY onto the real official `.pptx` template master layouts** via `export_on_template.py`.
