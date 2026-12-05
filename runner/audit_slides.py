@@ -359,18 +359,44 @@ def audit_single_slide(
                         "message": f"Text overlap ({iw:.0f}x{ih:.0f}px): '{t1[:28]}' vs '{t2[:28]}'",
                     })
 
-    # Text vs. media overlap & horizontal gutter check (prevents PowerPoint text occlusion by adjacent images)
-    for txt, tb, _ in text_boxes:
+    # Text vs. media overlap, horizontal gutter & vertical clearance check
+    # (prevents PowerPoint text occlusion by adjacent or stacked images)
+    for txt, tb, fs in text_boxes:
         for mb in media_boxes:
             ix1, iy1 = max(tb["x"], mb["x"]), max(tb["y"], mb["y"])
             ix2, iy2 = min(tb["x"] + tb["w"], mb["x"] + mb["w"]), min(tb["y"] + tb["h"], mb["y"] + mb["h"])
             iw, ih = ix2 - ix1, iy2 - iy1
-            if iw >= 8 and ih >= 8:
+            if iw >= 8 and ih >= 2:
                 issues.append({
                     "severity": "error",
                     "code": "text_image_overlap",
                     "message": f"Text overlaps adjacent media ({iw:.0f}x{ih:.0f}px): '{txt[:36]}'",
                 })
+            elif iw >= 20:
+                # Stacked vertically above or below a figure
+                if tb["y"] + tb["h"] <= mb["y"] + 2:
+                    vgap = mb["y"] - (tb["y"] + tb["h"])
+                    if vgap < 8.0:
+                        issues.append({
+                            "severity": "error",
+                            "code": "text_image_vgap_tight",
+                            "message": f"Text above figure sits dangerously close ({vgap:.0f}px < 8px): '{txt[:36]}'. PowerPoint Aptos wrapping will collide with the figure; leave >= 18-24px vertical air.",
+                        })
+                    elif vgap < 16.0:
+                        issues.append({
+                            "severity": "warning",
+                            "code": "text_image_vgap_tight",
+                            "message": f"Text above figure has tight vertical gap ({vgap:.0f}px < 16px): '{txt[:36]}'. Leave >= 18-24px vertical air for PowerPoint safety.",
+                        })
+                elif mb["y"] + mb["h"] <= tb["y"] + 2 and fs > 16.5:
+                    # Body takeaway text sitting below a figure (captions <= 16.5px are allowed tighter)
+                    vgap = tb["y"] - (mb["y"] + mb["h"])
+                    if vgap < 10.0:
+                        issues.append({
+                            "severity": "warning",
+                            "code": "text_image_vgap_tight",
+                            "message": f"Body text below figure has tight vertical gap ({vgap:.0f}px < 10px): '{txt[:36]}'. Leave >= 16-20px clear air.",
+                        })
             elif ih >= 12:
                 # Side-by-side horizontally: check horizontal clearance
                 if tb["x"] + tb["w"] <= mb["x"] + 2:
@@ -531,6 +557,37 @@ def audit_single_slide(
             "code": "speaker_notes_meta_style",
             "message": f"Speaker Notes start like meta-instruction instead of spoken transcript: '{notes[:60]}'",
         })
+
+    # Title-to-content top anchor check (content slides only): flag dead bands > 76px under <h1>
+    if not is_special:
+        h1_boxes = [
+            n["box"] for n in nodes
+            if n.get("kind") == "node" and str(n.get("tag") or "").lower() == "h1" and n.get("box")
+            and n["box"].get("y", 999) < 110
+        ]
+        if h1_boxes:
+            title_bottom = max(b["y"] + b["h"] for b in h1_boxes)
+            cand_tops: list[float] = []
+            for _, tb, _ in text_boxes:
+                if tb["y"] > title_bottom - 2:
+                    cand_tops.append(tb["y"])
+            for tbl in tables:
+                if tbl["box"]["y"] > title_bottom - 2:
+                    cand_tops.append(tbl["box"]["y"])
+            for mb in media_boxes:
+                if mb["y"] > title_bottom - 2:
+                    cand_tops.append(mb["y"])
+            for cb in container_boxes:
+                if cb["y"] > title_bottom - 2:
+                    cand_tops.append(cb["y"])
+            if cand_tops:
+                top_gap = min(cand_tops) - title_bottom
+                if top_gap > 76.0:
+                    issues.append({
+                        "severity": "warning",
+                        "code": "title_content_gap_excessive",
+                        "message": f"Excessive empty band ({top_gap:.0f}px > 76px) between slide title and first content element. Anchor body/table cleanly 30-56px below title (top: 116-146px) and use generous table row padding.",
+                    })
 
     # Whitespace & dead-void check (content slides only)
     coverage_metrics = _compute_body_coverage(nodes, (88, 120, 1192, 646))
